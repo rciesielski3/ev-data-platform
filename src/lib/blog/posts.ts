@@ -651,6 +651,15 @@ For detailed information about charging infrastructure, regional coverage, and o
     author: "EVSource Team",
     content: `# Tesla vs Others\n\n## Speed\n\nTesla: among the fastest\nPublic: varies by site\n\n## Availability\n\nTesla: along main routes\nPublic: much wider choice\n\n## Cost\n\nPrices change often; check each app\nORL...`, // See messages/en.json for full content
   },
+  {
+    slug: "ev-charging-connectors",
+    title: "EV Charging Connectors Explained: CCS2, Type 2, CHAdeMO and Schuko",
+    excerpt: "Which plug fits which charger? A plain-language guide to AC and DC charging and the four connectors you are most likely to meet.",
+    keywords: ["EV charging connectors", "CCS2 vs Type 2", "CHAdeMO", "which plug for electric car"],
+    date: "2026-11-29",
+    author: "EVSource Team",
+    content: `# EV Charging Connectors\n\n## AC or DC\n\nAC is everyday charging; DC is fast charging.\n\n## Connectors\n\nCCS2, Type 2, CHAdeMO and Schuko explained. See messages/en.json for full content.`,
+  },
 ];
 
 export const getBlogPostBySlug = (slug: string): BlogPost | undefined => {

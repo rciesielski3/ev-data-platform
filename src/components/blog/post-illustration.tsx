@@ -492,6 +492,42 @@ const HomeVsPublicScene = () => (
   </>
 );
 
+const ConnectorsScene = () => (
+  <>
+    {[170, 300, 430].map((cx, i) => (
+      <g key={cx}>
+        <circle cx={cx} cy="140" r="56" fill={COLORS.cream} />
+        <circle cx={cx} cy="140" r="44" fill={COLORS.forest} opacity=".18" />
+        {[
+          [-18, -16],
+          [18, -16],
+          [-28, 6],
+          [0, 10],
+          [28, 6],
+          [-12, 28],
+          [12, 28],
+        ].map(([dx, dy]) => (
+          <circle
+            key={`${dx}-${dy}`}
+            cx={cx + dx}
+            cy={140 + dy}
+            r="6"
+            fill={COLORS.forest}
+          />
+        ))}
+        {i === 0 && (
+          <>
+            <circle cx={170 - 14} cy={140 + 46} r="9" fill={COLORS.sun} />
+            <circle cx={170 + 14} cy={140 + 46} r="9" fill={COLORS.sun} />
+          </>
+        )}
+        {i === 2 && <circle cx={430} cy="140" r="14" fill={COLORS.sun} />}
+      </g>
+    ))}
+    <Bolt x={282} y={30} s={0.5} />
+  </>
+);
+
 const DefaultScene = () => (
   <>
     <circle cx="300" cy="140" r="96" fill={COLORS.cream} opacity=".12" />
@@ -511,6 +547,7 @@ const SCENES: Record<string, () => ReactNode> = {
   "orlen-vs-energa": VersusScene,
   "tesla-supercharger-vs-others": SuperchargerScene,
   "choosing-charging-network": ChooseScene,
+  "ev-charging-connectors": ConnectorsScene,
   "charging-network-comparison": NetworkScene,
   "ev-adoption-by-region": RegionScene,
   "fleet-operator-guide": FleetScene,
