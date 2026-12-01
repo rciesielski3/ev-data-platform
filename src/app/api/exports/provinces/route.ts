@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { buildExportResponse, parseExportFormat } from "@/features/exports/export-response";
 import { provinceExportColumns } from "@/features/exports/province-export";
 import { getProvinceIntelligenceRows } from "@/lib/db/cached-queries";
@@ -11,6 +12,7 @@ export const GET = async (request: Request) => {
   const format = parseExportFormat(searchParams);
 
   try {
+    await throwIfBudgetPaused("all");
     const rows = await getProvinceIntelligenceRows();
 
     return buildExportResponse({

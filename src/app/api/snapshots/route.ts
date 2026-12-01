@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { getSnapshotsInRange } from "@/lib/snapshots/get-snapshots";
 import { parseSnapshotDateRange } from "@/lib/snapshots/snapshot-date";
 import { toDailySnapshotDto } from "@/lib/snapshots/snapshot-dto";
@@ -18,6 +19,7 @@ export const GET = async (request: Request) => {
   }
 
   try {
+    await throwIfBudgetPaused("all");
     const snapshots = await getSnapshotsInRange(parsedRange.range);
 
     return NextResponse.json(snapshots.map(toDailySnapshotDto));

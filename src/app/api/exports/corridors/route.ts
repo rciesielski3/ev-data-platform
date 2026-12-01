@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { CORRIDOR_DEFINITIONS } from "@/features/corridors/corridor-definitions";
 import {
   corridorGapExportColumns,
@@ -16,6 +17,7 @@ export const GET = async (request: Request) => {
   const format = parseExportFormat(searchParams);
 
   try {
+    await throwIfBudgetPaused("all");
     const stations = await getCorridorStations();
     const analyses = buildAllCorridorAnalyses(CORRIDOR_DEFINITIONS, stations);
     const rows = toCorridorGapExportRows(analyses);

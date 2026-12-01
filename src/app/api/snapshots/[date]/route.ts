@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { getSnapshotByDate } from "@/lib/snapshots/get-snapshots";
 import { parseUtcDateKey } from "@/lib/snapshots/snapshot-date";
 import { toDailySnapshotDto } from "@/lib/snapshots/snapshot-dto";
@@ -21,6 +22,7 @@ export const GET = async (
   }
 
   try {
+    await throwIfBudgetPaused("all");
     const snapshot = await getSnapshotByDate(parsedDate);
 
     if (!snapshot) {
