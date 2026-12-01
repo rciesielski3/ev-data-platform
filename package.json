@@ -74,7 +74,7 @@
   "overrides": {
     "deepmerge-ts": "^8.0.0",
     "effect": "^3.22.1",
-    "postcss": "$postcss",
+    "postcss": "^8.5.19",
     "rimraf": "^6.1.4"
   }
 }
