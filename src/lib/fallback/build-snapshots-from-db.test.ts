@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { toFallbackStationDetail } from "@/features/charging/fallback-stations";
+import { buildStationDetails } from "@/features/charging/station-details";
 import {
   buildStationRecords,
   buildVehicleRecords,
@@ -20,6 +22,8 @@ const stationRow = (id: string, sourceRecordId: string): StationDbRow => ({
   address: null,
   externalCode: null,
   sourceUpdatedAt: new Date("2026-05-25T12:55:16.000Z"),
+  postalCode: null,
+  rawPayload: null,
   acceptedPaymentMethods: ["PAYMENT_CARD"],
   authenticationTypes: [],
   operator: { name: "Op", normalizedName: "eipa-operator-6" },
@@ -107,5 +111,44 @@ describe("checkSnapshotSizes", () => {
 
   it("ignores the ratio when no committed file exists", () => {
     expect(checkSnapshotSizes({ stations: 5, vehicles: 5 }, { stations: 0, vehicles: 0 })).toEqual([]);
+  });
+});
+
+describe("snapshot station detail parity", () => {
+  it("renders the same detail fields as the database record", () => {
+    const row: StationDbRow = {
+      ...stationRow("c1", "1"),
+      address: "Testowa 1",
+      postalCode: "30-001",
+      rawPayload: {
+        pool: {
+          accessibility: "public",
+          operating_hours: [{ weekday: 1, from_time: "08:00", to_time: "16:00" }],
+          closing_hours: [{ from_time: "2026-12-24", to_time: "2026-12-26" }],
+          unused: "dropped",
+        },
+        resolvedPaymentMethods: ["card"],
+        resolvedAuthMethods: ["app"],
+      },
+    };
+    const [record] = buildStationRecords([row]);
+    const detail = toFallbackStationDetail(record!, new Date("2026-12-07T00:00:00.000Z"));
+    const fromSnapshot = buildStationDetails(detail);
+    const fromDb = buildStationDetails({ ...detail, postalCode: row.postalCode, rawPayload: row.rawPayload });
+
+    for (const key of [
+      "accessibility",
+      "hasAccessibilityInfo",
+      "operatingHours",
+      "hasOperatingHoursInfo",
+      "closingPeriods",
+      "paymentMethods",
+      "authMethods",
+    ] as const) {
+      expect(fromSnapshot[key]).toEqual(fromDb[key]);
+    }
+    expect(fromSnapshot.hasPaymentMethodsInfo).toBe(true);
+    expect(fromSnapshot.quality.completeness).toEqual(fromDb.quality.completeness);
+    expect(detail.postalCode).toBe("30-001");
   });
 });

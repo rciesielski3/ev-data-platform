@@ -18,7 +18,7 @@ import {
   buildStationMetaTitle,
   pickReadableStationName,
 } from "@/features/charging/station-title";
-import { buildFallbackStationDetail } from "@/features/charging/fallback-stations";
+import { buildFallbackStationDetail, toFallbackStationDetail } from "@/features/charging/fallback-stations";
 import { buildStationDetails } from "@/features/charging/station-details";
 import { StationFreshnessIndicator } from "@/features/charging/station-quality-badge";
 import { DatabaseBudgetPausedError } from "@/lib/budget/database-budget-paused-error";
@@ -27,6 +27,7 @@ import { getStationById } from "@/lib/db/cached-detail-queries";
 import { prisma } from "@/lib/db/prisma";
 import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
 import { localizeFallback } from "@/lib/display/localize-fallback";
+import { findByDbId, findBySourceId } from "@/lib/fallback/find-record";
 import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 import type { SupportedLocale } from "@/lib/i18n/constants";
 import { generatePageMetadata } from "@/lib/seo/metadata";
@@ -45,6 +46,12 @@ const findStationIdBySourceRecordId = cache((sourceRecordId: string) =>
 );
 
 const loadStation = async (id: string) => {
+  const current = await loadFallbackStations();
+  const record = findByDbId(current.stations, id);
+  if (record?.rawPayload) {
+    return { station: toFallbackStationDetail(record, new Date(current.generatedAt)), fromSnapshot: false };
+  }
+
   try {
     await throwIfBudgetPaused("detail");
     return { station: await getStationById(id), fromSnapshot: false };
@@ -134,8 +141,12 @@ const FRESHNESS_SOURCE_KEYS: Record<string, string> = {
 };
 
 export const redirectLegacyStationId = async (id: string) => {
+  if (!/^\d+$/.test(id)) return;
+  const snapshot = await loadFallbackStations();
+  const knownId = findBySourceId(snapshot.stations, id)?.dbId;
+  if (knownId) permanentRedirect(`/stations/${knownId}`);
   const { station } = await loadStation(id);
-  if (!/^\d+$/.test(id) || station) return;
+  if (station) return;
   const aliased = await (async () => {
     await throwIfBudgetPaused("detail");
     return findStationIdBySourceRecordId(id);

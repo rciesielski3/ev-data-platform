@@ -39,12 +39,17 @@ const main = async () => {
         address: true,
         externalCode: true,
         sourceUpdatedAt: true,
+        postalCode: true,
+        rawPayload: true,
         acceptedPaymentMethods: true,
         authenticationTypes: true,
         operator: { select: { name: true, normalizedName: true } },
         connectors: {
           select: { connectorType: true, powerKw: true, cableAttached: true },
-          orderBy: { id: "asc" },
+          orderBy: [
+            { powerKw: { sort: "desc", nulls: "last" } },
+            { connectorType: "asc" },
+          ],
         },
       },
     }),

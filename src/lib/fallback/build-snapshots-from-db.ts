@@ -1,4 +1,4 @@
-import type { FallbackStationRecord } from "@/features/charging/fallback-stations";
+import type { FallbackStationRecord, StationDetailPayload } from "@/features/charging/fallback-stations";
 import type { FallbackVehicleRecord } from "@/features/ev/fallback-vehicles";
 
 export type StationDbRow = {
@@ -12,6 +12,8 @@ export type StationDbRow = {
   address: string | null;
   externalCode: string | null;
   sourceUpdatedAt: Date | null;
+  postalCode: string | null;
+  rawPayload: unknown;
   acceptedPaymentMethods: string[];
   authenticationTypes: string[];
   operator: { name: string | null; normalizedName: string } | null;
@@ -32,6 +34,24 @@ export type VehicleDbRow = {
 const byId = (left: { id: string }, right: { id: string }) =>
   left.id.localeCompare(right.id, "en", { numeric: true });
 
+const asObject = (value: unknown): Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+
+export const pickStationDetailPayload = (rawPayload: unknown): StationDetailPayload => {
+  const raw = asObject(rawPayload);
+  const pool = asObject(raw.pool);
+
+  return {
+    pool: {
+      accessibility: pool.accessibility,
+      operating_hours: pool.operating_hours,
+      closing_hours: pool.closing_hours,
+    },
+    resolvedPaymentMethods: raw.resolvedPaymentMethods,
+    resolvedAuthMethods: raw.resolvedAuthMethods,
+  };
+};
+
 export const buildStationRecords = (rows: StationDbRow[]): FallbackStationRecord[] =>
   rows
     .map((row) => ({
@@ -45,6 +65,8 @@ export const buildStationRecords = (rows: StationDbRow[]): FallbackStationRecord
       address: row.address,
       externalCode: row.externalCode,
       sourceUpdatedAt: row.sourceUpdatedAt?.toISOString() ?? null,
+      postalCode: row.postalCode,
+      rawPayload: pickStationDetailPayload(row.rawPayload),
       acceptedPaymentMethods: row.acceptedPaymentMethods,
       authenticationTypes: row.authenticationTypes,
       operator: row.operator ? { name: row.operator.name, normalizedName: row.operator.normalizedName } : null,

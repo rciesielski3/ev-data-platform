@@ -35,12 +35,12 @@ jobs:
       - name: Run tests
         run: npm run test
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://ci:ci@localhost:5432/ci' }}
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:1/ci
 
       - name: Build
         run: npm run build
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://ci:ci@localhost:5432/ci' }}
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:1/ci
 
   audit:
     runs-on: ubuntu-latest
