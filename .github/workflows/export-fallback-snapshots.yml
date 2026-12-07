@@ -3,13 +3,23 @@ name: Export fallback snapshots from DB
 on:
   schedule:
     - cron: "23 4 * * 1"
+  workflow_run:
+    workflows: ["Import EIPA charging stations"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: export-fallback-snapshots-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   export:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,3 +46,35 @@ jobs:
             ${{ runner.temp }}/fallback-snapshots/vehicles.json
           if-no-files-found: error
           retention-days: 14
+
+      - name: Open pull request with the refreshed snapshot
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: chore/refresh-fallback-snapshots
+        run: |
+          changed=0
+          for name in stations vehicles; do
+            old="src/data/fallback/$name.json"
+            new="$RUNNER_TEMP/fallback-snapshots/$name.json"
+            cmp -s <(jq -S 'del(.generatedAt)' "$old") <(jq -S 'del(.generatedAt)' "$new") || changed=1
+          done
+          if [ "$changed" = 0 ]; then
+            echo "Snapshot data unchanged"
+            exit 0
+          fi
+          cp "$RUNNER_TEMP"/fallback-snapshots/*.json src/data/fallback/
+          npx vitest run src/lib/fallback src/features/charging/fallback-stations.test.ts src/features/ev/fallback-vehicles.test.ts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add src/data/fallback
+          git commit -m "chore: refresh fallback snapshots from the database"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore: refresh fallback snapshots from the database" \
+              --body "Station and vehicle detail pages are served from these files. CI does not start on pull requests opened by Actions; the snapshot tests ran in the export job." \
+              || { echo "::error::Branch $BRANCH pushed, but the pull request could not be created. Open it manually or allow Actions to create pull requests."; exit 1; }
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"

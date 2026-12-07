@@ -5,6 +5,16 @@ import { formatStationMapDto, groupStationMapDtos } from "@/features/charging/st
 import { buildOperatorFilterOptions, type StationSearchFilters } from "@/features/charging/station-search";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
+export type StationDetailPayload = {
+  pool?: {
+    accessibility?: unknown;
+    operating_hours?: unknown;
+    closing_hours?: unknown;
+  };
+  resolvedPaymentMethods?: unknown;
+  resolvedAuthMethods?: unknown;
+};
+
 export type FallbackStationRecord = {
   id: string;
   dbId?: string;
@@ -16,6 +26,9 @@ export type FallbackStationRecord = {
   address: string | null;
   externalCode: string | null;
   sourceUpdatedAt: string | null;
+  postalCode?: string | null;
+  importedAt?: string;
+  rawPayload?: StationDetailPayload;
   acceptedPaymentMethods: string[];
   authenticationTypes: string[];
   operator: { name: string | null; normalizedName: string } | null;
@@ -88,7 +101,7 @@ export const buildFallbackStationsData = (
   }
 
   return {
-    stations: matching.slice(skip, skip + pageSize).map((station) => toDetail(station, importedAt)),
+    stations: matching.slice(skip, skip + pageSize).map((station) => toFallbackStationDetail(station, importedAt)),
     total: matching.length,
     connectorOptions: connectorTypes.map((connectorType) => ({ connectorType })),
     operatorOptions: buildOperatorFilterOptions([...operators.values()].sort((a, b) => a.normalizedName.localeCompare(b.normalizedName, "pl")).slice(0, 60)),
@@ -96,7 +109,10 @@ export const buildFallbackStationsData = (
   };
 };
 
-const toDetail = (station: FallbackStationRecord, importedAt: Date): FallbackStationDetail => ({
+export const toFallbackStationDetail = (station: FallbackStationRecord, generatedAt: Date): FallbackStationDetail => {
+  const importedAt = station.importedAt ? new Date(station.importedAt) : generatedAt;
+
+  return {
   id: station.dbId ?? station.id,
   sourceName: DATA_SOURCES.EIPA.key,
   sourceRecordId: station.id,
@@ -110,7 +126,7 @@ const toDetail = (station: FallbackStationRecord, importedAt: Date): FallbackSta
   community: null,
   countryCode: "PL",
   address: station.address,
-  postalCode: null,
+  postalCode: station.postalCode ?? null,
   operatorId: null,
   operator: station.operator ? { name: station.operator.name, normalizedName: station.operator.normalizedName } : null,
   poolSourceId: null,
@@ -120,7 +136,7 @@ const toDetail = (station: FallbackStationRecord, importedAt: Date): FallbackSta
   importedAt,
   updatedAt: importedAt,
   isManualOverride: false,
-  rawPayload: null,
+  rawPayload: (station.rawPayload ?? null) as FallbackStationDetail["rawPayload"],
   acceptedPaymentMethods: station.acceptedPaymentMethods,
   authenticationTypes: station.authenticationTypes,
   connectors: station.connectors.map((connector, index) => ({
@@ -135,11 +151,12 @@ const toDetail = (station: FallbackStationRecord, importedAt: Date): FallbackSta
     importedAt,
     updatedAt: importedAt,
   })),
-});
+};
+};
 
 export const buildFallbackStationDetail = (stations: FallbackStationRecord[], id: string, generatedAt: string) => {
   const station = stations.find((candidate) => candidate.dbId === id || candidate.id === id);
-  return station ? toDetail(station, new Date(generatedAt)) : null;
+  return station ? toFallbackStationDetail(station, new Date(generatedAt)) : null;
 };
 
 export const buildFallbackStationTotals = (stations: FallbackStationRecord[]) => ({

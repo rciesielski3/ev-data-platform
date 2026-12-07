@@ -39,12 +39,18 @@ const main = async () => {
         address: true,
         externalCode: true,
         sourceUpdatedAt: true,
+        postalCode: true,
+        importedAt: true,
+        rawPayload: true,
         acceptedPaymentMethods: true,
         authenticationTypes: true,
         operator: { select: { name: true, normalizedName: true } },
         connectors: {
           select: { connectorType: true, powerKw: true, cableAttached: true },
-          orderBy: { id: "asc" },
+          orderBy: [
+            { powerKw: { sort: "desc", nulls: "last" } },
+            { connectorType: "asc" },
+          ],
         },
       },
     }),
@@ -57,6 +63,7 @@ const main = async () => {
         variantName: true,
         year: true,
         sourceUrl: true,
+        importedAt: true,
         brand: { select: { slug: true, name: true } },
         specs: {
           select: {
