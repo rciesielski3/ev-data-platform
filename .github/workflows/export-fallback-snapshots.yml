@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: export-fallback-snapshots-${{ github.ref }}
@@ -74,5 +75,6 @@ jobs:
             gh pr create --base main --head "$BRANCH" \
               --title "chore: refresh fallback snapshots from the database" \
               --body "Station and vehicle detail pages are served from these files. CI does not start on pull requests opened by Actions; the snapshot tests ran in the export job." \
-              || echo "::warning::Branch $BRANCH pushed; open the pull request manually or allow Actions to create pull requests."
+              || { echo "::error::Branch $BRANCH pushed, but the pull request could not be created. Open it manually or allow Actions to create pull requests."; exit 1; }
           fi
+          gh workflow run ci.yml --ref "$BRANCH"

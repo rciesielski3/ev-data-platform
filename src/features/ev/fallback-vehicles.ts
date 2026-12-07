@@ -12,6 +12,7 @@ export type FallbackVehicleRecord = {
   variantName: string | null;
   year: number | null;
   sourceUrl: string | null;
+  importedAt?: string;
   specs: NormalizedEvModel["specs"];
 };
 
@@ -27,7 +28,8 @@ const matchesFilters = (vehicle: FallbackVehicleRecord, filters: VehicleSearchFi
   return !filters.brand || vehicle.brandSlug === filters.brand;
 };
 
-const toListItem = (vehicle: FallbackVehicleRecord, importedAt: Date): FallbackVehicleListItem => {
+const toListItem = (vehicle: FallbackVehicleRecord, generatedAt: Date): FallbackVehicleListItem => {
+  const importedAt = vehicle.importedAt ? new Date(vehicle.importedAt) : generatedAt;
   const brand = { id: vehicle.brandSlug, slug: vehicle.brandSlug, name: vehicle.brandName, createdAt: importedAt, updatedAt: importedAt };
 
   const id = vehicle.dbId ?? vehicle.id;

@@ -14,6 +14,7 @@ export type StationDbRow = {
   sourceUpdatedAt: Date | null;
   postalCode: string | null;
   rawPayload: unknown;
+  importedAt: Date;
   acceptedPaymentMethods: string[];
   authenticationTypes: string[];
   operator: { name: string | null; normalizedName: string } | null;
@@ -27,6 +28,7 @@ export type VehicleDbRow = {
   variantName: string | null;
   year: number | null;
   sourceUrl: string | null;
+  importedAt: Date;
   brand: { slug: string; name: string };
   specs: FallbackVehicleRecord["specs"] | null;
 };
@@ -66,6 +68,7 @@ export const buildStationRecords = (rows: StationDbRow[]): FallbackStationRecord
       externalCode: row.externalCode,
       sourceUpdatedAt: row.sourceUpdatedAt?.toISOString() ?? null,
       postalCode: row.postalCode,
+      importedAt: row.importedAt.toISOString(),
       rawPayload: pickStationDetailPayload(row.rawPayload),
       acceptedPaymentMethods: row.acceptedPaymentMethods,
       authenticationTypes: row.authenticationTypes,
@@ -92,6 +95,7 @@ export const buildVehicleRecords = (rows: VehicleDbRow[]): FallbackVehicleRecord
               variantName: row.variantName,
               year: row.year,
               sourceUrl: row.sourceUrl,
+              importedAt: row.importedAt.toISOString(),
               specs: {
                 batteryCapacityKwhNet: row.specs.batteryCapacityKwhNet,
                 batteryCapacityKwhGross: row.specs.batteryCapacityKwhGross,

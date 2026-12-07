@@ -24,6 +24,7 @@ const stationRow = (id: string, sourceRecordId: string): StationDbRow => ({
   sourceUpdatedAt: new Date("2026-05-25T12:55:16.000Z"),
   postalCode: null,
   rawPayload: null,
+  importedAt: new Date("2026-06-01T00:00:00.000Z"),
   acceptedPaymentMethods: ["PAYMENT_CARD"],
   authenticationTypes: [],
   operator: { name: "Op", normalizedName: "eipa-operator-6" },
@@ -50,6 +51,7 @@ const vehicleRow = (id: string, sourceRecordId: string, withSpecs = true): Vehic
   variantName: null,
   year: 2024,
   sourceUrl: null,
+  importedAt: new Date("2026-06-01T00:00:00.000Z"),
   brand: { slug: "tesla", name: "Tesla" },
   specs: withSpecs ? specs : null,
 });
@@ -150,5 +152,6 @@ describe("snapshot station detail parity", () => {
     expect(fromSnapshot.hasPaymentMethodsInfo).toBe(true);
     expect(fromSnapshot.quality.completeness).toEqual(fromDb.quality.completeness);
     expect(detail.postalCode).toBe("30-001");
+    expect(detail.importedAt).toEqual(row.importedAt);
   });
 });

@@ -27,6 +27,7 @@ export type FallbackStationRecord = {
   externalCode: string | null;
   sourceUpdatedAt: string | null;
   postalCode?: string | null;
+  importedAt?: string;
   rawPayload?: StationDetailPayload;
   acceptedPaymentMethods: string[];
   authenticationTypes: string[];
@@ -108,7 +109,10 @@ export const buildFallbackStationsData = (
   };
 };
 
-export const toFallbackStationDetail = (station: FallbackStationRecord, importedAt: Date): FallbackStationDetail => ({
+export const toFallbackStationDetail = (station: FallbackStationRecord, generatedAt: Date): FallbackStationDetail => {
+  const importedAt = station.importedAt ? new Date(station.importedAt) : generatedAt;
+
+  return {
   id: station.dbId ?? station.id,
   sourceName: DATA_SOURCES.EIPA.key,
   sourceRecordId: station.id,
@@ -147,7 +151,8 @@ export const toFallbackStationDetail = (station: FallbackStationRecord, imported
     importedAt,
     updatedAt: importedAt,
   })),
-});
+};
+};
 
 export const buildFallbackStationDetail = (stations: FallbackStationRecord[], id: string, generatedAt: string) => {
   const station = stations.find((candidate) => candidate.dbId === id || candidate.id === id);

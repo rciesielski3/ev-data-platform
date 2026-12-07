@@ -40,6 +40,7 @@ const main = async () => {
         externalCode: true,
         sourceUpdatedAt: true,
         postalCode: true,
+        importedAt: true,
         rawPayload: true,
         acceptedPaymentMethods: true,
         authenticationTypes: true,
@@ -62,6 +63,7 @@ const main = async () => {
         variantName: true,
         year: true,
         sourceUrl: true,
+        importedAt: true,
         brand: { select: { slug: true, name: true } },
         specs: {
           select: {
