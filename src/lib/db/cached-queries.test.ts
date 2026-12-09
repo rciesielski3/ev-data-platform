@@ -217,75 +217,15 @@ describe("cached-queries", () => {
   });
 
   describe("getCorridorStations", () => {
-    it("queries only coordinates and connector power for corridor analysis", async () => {
-      mockPrisma.chargingStation.findMany = vi.fn().mockResolvedValue([]);
-
-      await getCorridorStations();
-
-      expect(mockPrisma.chargingStation.findMany).toHaveBeenCalledWith({
-        select: {
-          latitude: true,
-          longitude: true,
-          connectors: {
-            select: {
-              powerKw: true,
-              connectorType: true,
-            },
-          },
-        },
-      });
-    });
-
-    it("returns corridor station inputs with coordinates and power", async () => {
-      const mockStations = [
-        {
-          latitude: 52.2297,
-          longitude: 21.0122,
-          connectors: [{ powerKw: 22 }, { powerKw: 50 }],
-        },
-        {
-          latitude: 51.1079,
-          longitude: 17.0385,
-          connectors: [{ powerKw: 150 }],
-        },
-      ];
-
-      mockPrisma.chargingStation.findMany = vi
-        .fn()
-        .mockResolvedValue(mockStations);
+    it("reads station coordinates and connector power from the snapshot without a database query", async () => {
+      mockPrisma.chargingStation.findMany = vi.fn();
 
       const result = await getCorridorStations();
 
-      expect(result).toHaveLength(2);
-      expect(result[0].latitude).toBe(52.2297);
-      expect(result[0].longitude).toBe(21.0122);
-    });
-
-    it("handles empty results gracefully", async () => {
-      mockPrisma.chargingStation.findMany = vi.fn().mockResolvedValue([]);
-
-      const result = await getCorridorStations();
-
-      expect(result).toBeDefined();
-      expect(Array.isArray(result)).toBe(true);
-      expect(result).toHaveLength(0);
-    });
-
-    it("includes latitude, longitude, and connector power only", async () => {
-      mockPrisma.chargingStation.findMany = vi.fn().mockResolvedValue([]);
-
-      await getCorridorStations();
-
-      const callArgs = mockPrisma.chargingStation.findMany.mock.calls[0][0];
-      expect(Object.keys(callArgs.select)).toEqual([
-        "latitude",
-        "longitude",
-        "connectors",
-      ]);
-      expect(callArgs.select.connectors.select).toEqual({
-        powerKw: true,
-        connectorType: true,
-      });
+      expect(mockPrisma.chargingStation.findMany).not.toHaveBeenCalled();
+      expect(result.length).toBeGreaterThan(7000);
+      expect(Object.keys(result[0]).sort()).toEqual(["connectors", "latitude", "longitude"]);
+      expect(Object.keys(result[0].connectors[0]).sort()).toEqual(["connectorType", "powerKw"]);
     });
   });
 });

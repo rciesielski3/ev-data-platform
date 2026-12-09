@@ -32,6 +32,7 @@ vi.mock("@/lib/fallback/stations-snapshot", () => ({
     stations: [
       {
         id: "st-1",
+        dbId: "cabcdefgh0000000000000000",
         name: "Test station",
         address: "Testowa 1",
         city: "Warszawa",
@@ -76,7 +77,7 @@ beforeEach(() => {
 describe("station detail loader under the budget guard", () => {
   it.each(["saving", "frozen"])("serves the snapshot in %s without touching the database", async (level) => {
     setLevel(level);
-    const metadata = await generateStationDetailMetadata("st-1");
+    const metadata = await generateStationDetailMetadata("cabcdefgh0000000000000000");
     expect(metadata.robots).toBeUndefined();
     expect(metadata.alternates?.canonical).toBeDefined();
     expect(mocks.getStationById).not.toHaveBeenCalled();
@@ -85,7 +86,7 @@ describe("station detail loader under the budget guard", () => {
 
   it.each(["saving", "frozen"])("returns a not-found result instead of a 500 for an id missing from the snapshot in %s", async (level) => {
     setLevel(level);
-    const metadata = await generateStationDetailMetadata("not-in-snapshot");
+    const metadata = await generateStationDetailMetadata("cabcdefgh1111111111111111");
     expect(metadata.robots).toEqual({ index: false, follow: false });
     expect(mocks.getStationById).not.toHaveBeenCalled();
     expect(mocks.prismaCall).not.toHaveBeenCalled();
@@ -99,13 +100,13 @@ describe("station detail loader under the budget guard", () => {
 
   it("uses the live loader when the level is normal", async () => {
     setLevel("normal");
-    await generateStationDetailMetadata("st-1");
-    expect(mocks.getStationById).toHaveBeenCalledWith("st-1");
+    await generateStationDetailMetadata("cabcdefgh0000000000000000");
+    expect(mocks.getStationById).toHaveBeenCalledWith("cabcdefgh0000000000000000");
   });
 
   it("uses the live loader when the store is not configured", async () => {
     setLevel(null);
-    await generateStationDetailMetadata("st-1");
-    expect(mocks.getStationById).toHaveBeenCalledWith("st-1");
+    await generateStationDetailMetadata("cabcdefgh0000000000000000");
+    expect(mocks.getStationById).toHaveBeenCalledWith("cabcdefgh0000000000000000");
   });
 });

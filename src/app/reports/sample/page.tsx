@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -64,7 +65,7 @@ const getSampleMapGroups = unstable_cache(
     return groupStationMapDtos(stations.map(formatStationMapDto));
   },
   ["reports-sample-map-groups-v3"],
-  { revalidate: 3600 },
+  { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
 const getReportData = async () => {

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { readChargePointTotals } from "@/features/charging/charge-points";
@@ -54,12 +55,23 @@ export type HomeContent = {
 type RunStatus = HomeFreshness["status"];
 type Run = { status: RunStatus; completedAt: Date | null };
 
-const latestRun = (key: string, statuses: RunStatus[]): Promise<Run | null> =>
-  prisma.ingestionRun.findFirst({
-    select: { status: true, completedAt: true },
-    where: { completedAt: { not: null }, status: { in: statuses }, source: { key } },
-    orderBy: { completedAt: "desc" },
-  });
+const fetchLatestRun = unstable_cache(
+  async (key: string, statuses: RunStatus[]) => {
+    const run = await prisma.ingestionRun.findFirst({
+      select: { status: true, completedAt: true },
+      where: { completedAt: { not: null }, status: { in: statuses }, source: { key } },
+      orderBy: { completedAt: "desc" },
+    });
+    return run ? { status: run.status, completedAt: run.completedAt?.toISOString() ?? null } : null;
+  },
+  ["home-latest-run"],
+  { revalidate: 3600 },
+);
+
+const latestRun = async (key: string, statuses: RunStatus[]): Promise<Run | null> => {
+  const run = await fetchLatestRun(key, statuses);
+  return run ? { status: run.status, completedAt: run.completedAt ? new Date(run.completedAt) : null } : null;
+};
 
 const loadTotals = async () => {
   const snapshot = await getCachedLatestSnapshot().catch(() => null);

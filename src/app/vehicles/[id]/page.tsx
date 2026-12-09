@@ -21,6 +21,7 @@ import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
 import { formatDisplayDate, getSafeHttpUrl } from "@/lib/display/data-display";
 import { localizeFallback } from "@/lib/display/localize-fallback";
 import { findByDbId } from "@/lib/fallback/find-record";
+import { mayExistAfterSnapshot } from "@/lib/fallback/snapshot-miss";
 import { loadFallbackVehicles } from "@/lib/fallback/vehicles-snapshot";
 import type { SupportedLocale } from "@/lib/i18n/constants";
 import BackLink from "@/components/ui/BackLink";
@@ -44,6 +45,10 @@ const loadVehicle = async (id: string) => {
       vehicle: buildFallbackVehicleDetail([record], decodeRouteId(id), current.generatedAt),
       fromSnapshot: false,
     };
+  }
+
+  if (!mayExistAfterSnapshot(decodeRouteId(id), current.generatedAt)) {
+    return { vehicle: null, fromSnapshot: false };
   }
 
   try {

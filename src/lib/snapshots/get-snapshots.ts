@@ -1,34 +1,73 @@
+import { unstable_cache } from "next/cache";
 import { Prisma } from "@prisma/client";
 
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
+import { reviveDates } from "@/lib/db/cached-detail-queries";
 import { prisma } from "@/lib/db/prisma";
 import type { SnapshotDateRange } from "@/lib/snapshots/snapshot-date";
 
-export const getSnapshotsInRange = (range: SnapshotDateRange) =>
-  prisma.dailySnapshot.findMany({
-    where: {
-      snapshotDate: {
-        ...(range.from ? { gte: range.from } : {}),
-        ...(range.to ? { lte: range.to } : {}),
+const DATE_KEYS = ["snapshotDate", "capturedAt"] as const;
+const cacheOptions = { revalidate: DATA_REVALIDATE_SECONDS };
+
+const fetchSnapshotsInRange = unstable_cache(
+  (from: string | null, to: string | null) =>
+    prisma.dailySnapshot.findMany({
+      where: {
+        snapshotDate: {
+          ...(from ? { gte: new Date(from) } : {}),
+          ...(to ? { lte: new Date(to) } : {}),
+        },
       },
-    },
-    orderBy: { snapshotDate: "asc" },
-    omit: { precomputedStats: true },
-  });
+      orderBy: { snapshotDate: "asc" },
+      omit: { precomputedStats: true },
+    }),
+  ["snapshots-in-range"],
+  cacheOptions,
+);
 
-export const getSnapshotByDate = (date: Date) =>
-  prisma.dailySnapshot.findUnique({
-    where: { snapshotDate: date },
-    omit: { precomputedStats: true },
-  });
+const fetchSnapshotByDate = unstable_cache(
+  (date: string) =>
+    prisma.dailySnapshot.findUnique({
+      where: { snapshotDate: new Date(date) },
+      omit: { precomputedStats: true },
+    }),
+  ["snapshot-by-date"],
+  cacheOptions,
+);
 
-export const getLatestSnapshot = () =>
-  prisma.dailySnapshot.findFirst({
-    orderBy: { snapshotDate: "desc" },
-  });
+const fetchLatestSnapshot = unstable_cache(
+  () => prisma.dailySnapshot.findFirst({ orderBy: { snapshotDate: "desc" } }),
+  ["latest-snapshot"],
+  cacheOptions,
+);
 
-export const getLatestPrecomputedStats = () =>
-  prisma.dailySnapshot.findFirst({
-    where: { precomputedStats: { not: Prisma.DbNull } },
-    orderBy: { snapshotDate: "desc" },
-    select: { precomputedStats: true },
-  });
+const fetchLatestPrecomputedStats = unstable_cache(
+  () =>
+    prisma.dailySnapshot.findFirst({
+      where: { precomputedStats: { not: Prisma.DbNull } },
+      orderBy: { snapshotDate: "desc" },
+      select: { precomputedStats: true },
+    }),
+  ["latest-precomputed-stats"],
+  cacheOptions,
+);
+
+export const getSnapshotsInRange = async (range: SnapshotDateRange) => {
+  const snapshots = await fetchSnapshotsInRange(
+    range.from?.toISOString() ?? null,
+    range.to?.toISOString() ?? null,
+  );
+  return snapshots.map((snapshot) => reviveDates(snapshot, DATE_KEYS));
+};
+
+export const getSnapshotByDate = async (date: Date) => {
+  const snapshot = await fetchSnapshotByDate(date.toISOString());
+  return snapshot ? reviveDates(snapshot, DATE_KEYS) : null;
+};
+
+export const getLatestSnapshot = async () => {
+  const snapshot = await fetchLatestSnapshot();
+  return snapshot ? reviveDates(snapshot, DATE_KEYS) : null;
+};
+
+export const getLatestPrecomputedStats = () => fetchLatestPrecomputedStats();

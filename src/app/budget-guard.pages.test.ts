@@ -90,7 +90,7 @@ describe("vehicle detail loader under the budget guard", () => {
   it.each(["saving", "frozen"])("serves the snapshot in %s with zero database access", async (level) => {
     setLevel(level);
     const { vehicles } = await loadFallbackVehicles();
-    const metadata = await generateVehicleMetadata({ params: Promise.resolve({ id: vehicles[0].id }) });
+    const metadata = await generateVehicleMetadata({ params: Promise.resolve({ id: vehicles[0].dbId! }) });
     expect(metadata.robots).toBeUndefined();
     expect(metadata.alternates?.canonical).toBeDefined();
     expect(mocks.getVehicleById).not.toHaveBeenCalled();
@@ -99,8 +99,9 @@ describe("vehicle detail loader under the budget guard", () => {
 
   it("uses the live loader when normal", async () => {
     setLevel("normal");
-    await generateVehicleMetadata({ params: Promise.resolve({ id: "v-1" }) });
-    expect(mocks.getVehicleById).toHaveBeenCalledWith("v-1");
+    const freshId = `c${Date.now().toString(36).padStart(8, "0")}abcdefghijklmnop`;
+    await generateVehicleMetadata({ params: Promise.resolve({ id: freshId }) });
+    expect(mocks.getVehicleById).toHaveBeenCalledWith(freshId);
   });
 });
 
