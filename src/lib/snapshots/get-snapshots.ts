@@ -36,7 +36,11 @@ const fetchSnapshotByDate = unstable_cache(
 );
 
 const fetchLatestSnapshot = unstable_cache(
-  () => prisma.dailySnapshot.findFirst({ orderBy: { snapshotDate: "desc" } }),
+  () =>
+    prisma.dailySnapshot.findFirst({
+      orderBy: { snapshotDate: "desc" },
+      omit: { precomputedStats: true },
+    }),
   ["latest-snapshot"],
   cacheOptions,
 );

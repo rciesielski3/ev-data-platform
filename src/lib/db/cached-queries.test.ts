@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import type { Mock } from "vitest";
 
 import { prisma } from "@/lib/db/prisma";
+import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 import {
   getProvinceIntelligenceRows,
   getOperatorIntelligenceRows,
@@ -223,7 +224,7 @@ describe("cached-queries", () => {
       const result = await getCorridorStations();
 
       expect(mockPrisma.chargingStation.findMany).not.toHaveBeenCalled();
-      expect(result.length).toBeGreaterThan(7000);
+      expect(result).toHaveLength((await loadFallbackStations()).stations.length);
       expect(Object.keys(result[0]).sort()).toEqual(["connectors", "latitude", "longitude"]);
       expect(Object.keys(result[0].connectors[0]).sort()).toEqual(["connectorType", "powerKw"]);
     });
