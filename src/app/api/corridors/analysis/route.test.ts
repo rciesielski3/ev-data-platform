@@ -4,6 +4,7 @@ import type { Mock } from "vitest";
 import { prisma } from "@/lib/db/prisma";
 import { CORRIDOR_DEFINITIONS } from "@/features/corridors/corridor-definitions";
 import { GET } from "@/app/api/corridors/analysis/route";
+import * as snapshotModule from "@/lib/fallback/stations-snapshot";
 
 vi.mock("@/lib/db/prisma");
 
@@ -27,27 +28,15 @@ describe("GET /api/corridors/analysis", () => {
     expect(body.corridors[0]).toHaveProperty("complianceScore");
   });
 
-  it("queries station coordinates and connector power", async () => {
-    await GET();
+  it("analyses the bundled snapshot without querying the database", async () => {
+    const response = await GET();
 
-    expect(mockPrisma.chargingStation.findMany).toHaveBeenCalledWith({
-      select: {
-        latitude: true,
-        longitude: true,
-        connectors: {
-          select: {
-            powerKw: true,
-            connectorType: true,
-          },
-        },
-      },
-    });
+    expect(response.status).toBe(200);
+    expect(mockPrisma.chargingStation.findMany).not.toHaveBeenCalled();
   });
 
-  it("returns 503 when the query throws", async () => {
-    mockPrisma.chargingStation.findMany = vi
-      .fn()
-      .mockRejectedValue(new Error("db down"));
+  it("returns 503 when the snapshot cannot be loaded", async () => {
+    vi.spyOn(snapshotModule, "loadFallbackStations").mockRejectedValueOnce(new Error("missing"));
 
     const response = await GET();
 

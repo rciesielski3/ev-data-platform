@@ -9,7 +9,7 @@ import { getAllBlogSlugs } from "@/lib/blog/posts";
 import { getOperatorPages } from "@/lib/db/cached-queries";
 import { getOperatorPageHref } from "@/features/charging/operator-pages";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 const STATIC_ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [
   { path: "/", priority: 0.8, changeFrequency: "daily" },

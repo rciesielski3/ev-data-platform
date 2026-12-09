@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getTranslations } from "next-intl/server";
@@ -105,7 +106,7 @@ const getMapData = unstable_cache(
     };
   },
   ["map-station-data-v3"],
-  { revalidate: 600 },
+  { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
 const loadMapData = async (filters: ReturnType<typeof parseStationMapFilters>) => {

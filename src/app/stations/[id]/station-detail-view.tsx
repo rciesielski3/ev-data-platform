@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cache } from "react";
 import Link from "next/link";
 import { ArrowLeft, Cable, Zap } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -24,32 +23,23 @@ import { StationFreshnessIndicator } from "@/features/charging/station-quality-b
 import { DatabaseBudgetPausedError } from "@/lib/budget/database-budget-paused-error";
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { getStationById } from "@/lib/db/cached-detail-queries";
-import { prisma } from "@/lib/db/prisma";
 import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
 import { localizeFallback } from "@/lib/display/localize-fallback";
 import { findByDbId, findBySourceId } from "@/lib/fallback/find-record";
+import { mayExistAfterSnapshot } from "@/lib/fallback/snapshot-miss";
 import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 import type { SupportedLocale } from "@/lib/i18n/constants";
 import { generatePageMetadata } from "@/lib/seo/metadata";
-import { DATA_SOURCES } from "@/lib/sources/constants";
-
-const findStationIdBySourceRecordId = cache((sourceRecordId: string) =>
-  prisma.chargingStation.findUnique({
-    where: {
-      sourceName_sourceRecordId: {
-        sourceName: DATA_SOURCES.EIPA.key,
-        sourceRecordId,
-      },
-    },
-    select: { id: true },
-  }),
-);
 
 const loadStation = async (id: string) => {
   const current = await loadFallbackStations();
   const record = findByDbId(current.stations, id);
   if (record?.rawPayload) {
     return { station: toFallbackStationDetail(record, new Date(current.generatedAt)), fromSnapshot: false };
+  }
+
+  if (!record && !mayExistAfterSnapshot(id, current.generatedAt)) {
+    return { station: null, fromSnapshot: false };
   }
 
   try {
@@ -145,16 +135,6 @@ export const redirectLegacyStationId = async (id: string) => {
   const snapshot = await loadFallbackStations();
   const knownId = findBySourceId(snapshot.stations, id)?.dbId;
   if (knownId) permanentRedirect(`/stations/${knownId}`);
-  const { station } = await loadStation(id);
-  if (station) return;
-  const aliased = await (async () => {
-    await throwIfBudgetPaused("detail");
-    return findStationIdBySourceRecordId(id);
-  })().catch((error) => {
-    if (!isDatabaseUnavailableError(error)) throw error;
-    return null;
-  });
-  if (aliased) permanentRedirect(`/stations/${aliased.id}`);
 };
 
 export const StationDetailView = async ({ id }: { id: string }) => {

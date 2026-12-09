@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -69,7 +70,7 @@ const getVehiclesData = (filters: ReturnType<typeof parseVehicleSearchParams>) =
       filters.brand || "",
       filters.page.toString(),
     ],
-    { revalidate: 3600 },
+    { revalidate: DATA_REVALIDATE_SECONDS },
   )();
 
 export const generateMetadata = async ({

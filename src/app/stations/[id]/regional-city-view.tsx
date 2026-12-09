@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { enUS, pl } from "date-fns/locale";
@@ -43,7 +44,7 @@ export const loadRegionalOperatorStats = unstable_cache(
       : null;
   },
   ["regional-operator-stats"],
-  { revalidate: 21600 },
+  { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
 function normalizeConnectorLabel(typeString: string): string {
