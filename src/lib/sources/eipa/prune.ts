@@ -10,6 +10,22 @@ type PruneDecisionInput = {
   previousFetchedCount: number | null;
 };
 
+export const getTruncatedFetchReason = ({
+  fetchedCount,
+  previousFetchedCount,
+}: Pick<PruneDecisionInput, "fetchedCount" | "previousFetchedCount">): string | null => {
+  if (fetchedCount < MIN_PRUNE_FETCH_COUNT) {
+    return `fetched ${fetchedCount} stations, below the minimum of ${MIN_PRUNE_FETCH_COUNT}`;
+  }
+  if (
+    previousFetchedCount !== null &&
+    fetchedCount < previousFetchedCount * MIN_PRUNE_FETCH_RATIO
+  ) {
+    return `fetched ${fetchedCount} stations, below ${MIN_PRUNE_FETCH_RATIO * 100}% of the previous import's ${previousFetchedCount}`;
+  }
+  return null;
+};
+
 export const getPruneSkipReason = ({
   importLimit,
   status,
@@ -22,16 +38,7 @@ export const getPruneSkipReason = ({
   if (status === IngestionStatus.FAILED) {
     return "import failed";
   }
-  if (fetchedCount < MIN_PRUNE_FETCH_COUNT) {
-    return `fetched ${fetchedCount} stations, below the minimum of ${MIN_PRUNE_FETCH_COUNT}`;
-  }
-  if (
-    previousFetchedCount !== null &&
-    fetchedCount < previousFetchedCount * MIN_PRUNE_FETCH_RATIO
-  ) {
-    return `fetched ${fetchedCount} stations, below ${MIN_PRUNE_FETCH_RATIO * 100}% of the previous import's ${previousFetchedCount}`;
-  }
-  return null;
+  return getTruncatedFetchReason({ fetchedCount, previousFetchedCount });
 };
 
 export const getStaleStationIds = (
