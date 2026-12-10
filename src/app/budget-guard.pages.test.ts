@@ -50,7 +50,7 @@ import { loadFallbackVehicles } from "@/lib/fallback/vehicles-snapshot";
 import MapPage from "./map/page";
 import sitemap from "./sitemap";
 import StationsPage from "./stations/(list)/page";
-import VehiclesPage from "./vehicles/page";
+import VehiclesPage from "./vehicles/(list)/page";
 import { generateMetadata as generateVehicleMetadata } from "./vehicles/[id]/page";
 
 const setLevel = (level: string | null) => {
