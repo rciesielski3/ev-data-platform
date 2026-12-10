@@ -185,6 +185,7 @@ export const OperatorTablePaginated = ({
           <div className="flex gap-2">
             <a
               href={createPageUrl(currentPage - 1)}
+              rel="nofollow"
               className={`inline-flex min-h-10 items-center rounded-full border border-forest/20 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
                 currentPage === 1
                   ? "pointer-events-none bg-forest/5 text-forest/70 opacity-50"
@@ -206,6 +207,7 @@ export const OperatorTablePaginated = ({
                   <a
                     key={page}
                     href={createPageUrl(page)}
+                    rel="nofollow"
                     className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-forest/20 px-2 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
                       currentPage === page
                         ? "border-forest bg-forest text-cream"
@@ -219,6 +221,7 @@ export const OperatorTablePaginated = ({
             </div>
             <a
               href={createPageUrl(currentPage + 1)}
+              rel="nofollow"
               className={`inline-flex min-h-10 items-center rounded-full border border-forest/20 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
                 currentPage === totalPages
                   ? "pointer-events-none bg-forest/5 text-forest/70 opacity-50"

@@ -235,6 +235,7 @@ export default async function VehiclesPage({
           <Button
             as={Link}
             href={buildVehicleSearchHref({ ...filters, brand: undefined }, 1)}
+            rel="nofollow"
             variant={filters.brand ? "secondary" : "primary"}
             className="shrink-0"
           >
@@ -252,6 +253,7 @@ export default async function VehiclesPage({
                   { ...filters, brand: brand.slug },
                   1,
                 )}
+                rel="nofollow"
                 variant={isSelected ? "primary" : "secondary"}
                 className="shrink-0"
               >
@@ -377,6 +379,7 @@ export default async function VehiclesPage({
             <Button
               as={Link}
               href={buildVehicleSearchHref(filters, filters.page - 1)}
+              rel="nofollow"
               variant="secondary"
             >
               {tCommon("previous")}
@@ -389,6 +392,7 @@ export default async function VehiclesPage({
             <Button
               as={Link}
               href={buildVehicleSearchHref(filters, filters.page + 1)}
+              rel="nofollow"
               variant="secondary"
             >
               {tCommon("next")}
