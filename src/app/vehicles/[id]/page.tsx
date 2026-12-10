@@ -152,6 +152,8 @@ export default async function VehicleDetailPage({
   const t = await getTranslations("vehicleDetail");
   const tCommon = await getTranslations("common");
 
+  // No loading.tsx may wrap this segment: a Suspense boundary above notFound()
+  // sends 200 before it runs (the list lives in (list) for this).
   const { vehicle } = await loadVehicle(id);
 
   if (!vehicle) {

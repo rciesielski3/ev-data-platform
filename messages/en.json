@@ -704,6 +704,8 @@
   "operators": {
     "title": "Operator Intelligence",
     "description": "Compare charging operators by station footprint, province coverage, connector volume, and reported power.",
+    "metaTitle": "EV charging operators in Poland compared | EVSource",
+    "metaDescription": "Compare EV charging operators in Poland by station and connector count, province coverage and reported power. Data from the EIPA/UDT registry.",
     "viewInsightsLink": "View insights",
     "browseStationsLink": "Browse stations",
     "exportCsvLink": "Export CSV",

@@ -704,6 +704,8 @@
   "operators": {
     "title": "Analiza operatorów",
     "description": "Porównuj operatorów ładowania według liczby stacji, pokrycia województw, liczby złączy i zgłoszonej mocy.",
+    "metaTitle": "Operatorzy stacji ładowania EV w Polsce - porównanie | EVSource",
+    "metaDescription": "Porównaj operatorów stacji ładowania EV w Polsce: liczba stacji i złączy, pokrycie województw i zgłoszona moc. Dane z rejestru EIPA/UDT.",
     "viewInsightsLink": "Zobacz statystyki",
     "browseStationsLink": "Przeglądaj stacje",
     "exportCsvLink": "Eksportuj CSV",
