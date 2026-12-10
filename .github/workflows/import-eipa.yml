@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       prune_dry_run:
-        description: "Log stale stations that would be pruned without deleting them"
+        description: "Log stale stations that would be pruned or re-keyed without changing them"
         type: boolean
         default: false
 

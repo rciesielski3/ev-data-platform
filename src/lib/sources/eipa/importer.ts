@@ -21,15 +21,20 @@ import { normalizeEipaStations } from "@/lib/sources/eipa/normalize";
 import {
   getPruneSkipReason,
   getStaleStationIds,
+  getTruncatedFetchReason,
   isPruneDryRun,
 } from "@/lib/sources/eipa/prune";
+import { getStationRekeys } from "@/lib/sources/eipa/rekey";
 import type {
   EipaDictionary,
   EipaOperator,
   EipaStation,
   NormalizedChargingStation,
 } from "@/lib/sources/eipa/types";
-import { validateChargingStations } from "@/lib/validators/charging";
+import {
+  validateChargingStations,
+  type ValidationIssue,
+} from "@/lib/validators/charging";
 import {
   findUnknownEipaAuthMethodIds,
   findUnknownEipaPaymentMethodIds,
@@ -334,6 +339,112 @@ const pruneStaleStations = async (
   return { dryRun, stations, operators };
 };
 
+type RekeyResult = {
+  heldBackRecordIds: Set<string>;
+  retainedRecordIds: string[];
+  failures: ValidationIssue[];
+  deferredCount: number;
+  summary:
+    | { skipped: string; heldBack: number }
+    | { dryRun: boolean; stations: number; failed: number };
+};
+
+const rekeyReassignedStations = async ({
+  previousFetchedCount,
+  exportStations,
+  validStations,
+  importStations,
+}: {
+  previousFetchedCount: number | null;
+  exportStations: NormalizedChargingStation[];
+  validStations: NormalizedChargingStation[];
+  importStations: NormalizedChargingStation[];
+}): Promise<RekeyResult> => {
+  const existing = await prisma.chargingStation.findMany({
+    where: { sourceName: SOURCE_NAME },
+    select: {
+      id: true,
+      sourceRecordId: true,
+      externalCode: true,
+      isManualOverride: true,
+      latitude: true,
+      longitude: true,
+    },
+  });
+  const matches = getStationRekeys({ existing, exportStations });
+  const validIds = new Set(validStations.map((station) => station.sourceRecordId));
+  const importIds = new Set(importStations.map((station) => station.sourceRecordId));
+  const rekeys = matches.filter(
+    (match) => match.isNearby && importIds.has(match.toSourceRecordId),
+  );
+  // An invalid station's coordinates cannot prove it is a different charger.
+  const retainedRecordIds = matches
+    .filter((match) => match.isNearby || !validIds.has(match.toSourceRecordId))
+    .map((match) => match.fromSourceRecordId);
+
+  const dryRun = isPruneDryRun();
+  const skipReason = getTruncatedFetchReason({
+    fetchedCount: exportStations.length,
+    previousFetchedCount,
+  });
+
+  if (dryRun || skipReason) {
+    console.log(
+      skipReason
+        ? `[EIPA] holding back ${rekeys.length} stations with a reassigned id: ${skipReason}`
+        : `[EIPA] prune dry run: would re-key ${rekeys.length} stations with a reassigned id`,
+    );
+    return {
+      heldBackRecordIds: new Set(rekeys.map((rekey) => rekey.toSourceRecordId)),
+      retainedRecordIds,
+      failures: [],
+      deferredCount: rekeys.length,
+      summary: skipReason
+        ? { skipped: skipReason, heldBack: rekeys.length }
+        : { dryRun, stations: rekeys.length, failed: 0 },
+    };
+  }
+
+  const heldBackRecordIds = new Set<string>();
+  const failures: ValidationIssue[] = [];
+
+  for (const batch of chunk(rekeys, UPSERT_BATCH_SIZE)) {
+    const updates = await Promise.allSettled(
+      batch.map(async (rekey) => {
+        await prisma.chargingStation.update({
+          where: { id: rekey.id },
+          data: { sourceRecordId: rekey.toSourceRecordId },
+        });
+      }),
+    );
+
+    for (const [i, update] of updates.entries()) {
+      if (update.status === "rejected") {
+        const { fromSourceRecordId, toSourceRecordId } = batch[i];
+        heldBackRecordIds.add(toSourceRecordId);
+        failures.push({
+          sourceRecordId: toSourceRecordId,
+          message: `Re-key from ${fromSourceRecordId} failed: ${
+            update.reason instanceof Error ? update.reason.message : "Unknown error"
+          }`,
+        });
+      }
+    }
+  }
+
+  const stations = rekeys.length - failures.length;
+  console.log(
+    `[EIPA] re-keyed ${stations}/${rekeys.length} stations with a reassigned id`,
+  );
+  return {
+    heldBackRecordIds,
+    retainedRecordIds,
+    failures,
+    deferredCount: 0,
+    summary: { dryRun, stations, failed: failures.length },
+  };
+};
+
 export type EipaImportResult = {
   runId: string;
   fetched: number;
@@ -460,12 +571,24 @@ export const runEipaImport = async (): Promise<EipaImportResult> => {
     );
     invalid.push(...failedOperators);
 
+    const previousFetchedCount = await getPreviousFetchedCount(source.id);
+    const rekey = await rekeyReassignedStations({
+      previousFetchedCount,
+      exportStations: normalized,
+      validStations: valid,
+      importStations: stationsToImport,
+    });
+    invalid.push(...rekey.failures);
+    const stationsToUpsert = stationsToImport.filter(
+      (station) => !rekey.heldBackRecordIds.has(station.sourceRecordId),
+    );
+
     let upserted = 0;
     let processed = 0;
 
     console.time("[EIPA] upsert");
 
-    for (const batch of chunk(stationsToImport, UPSERT_BATCH_SIZE)) {
+    for (const batch of chunk(stationsToUpsert, UPSERT_BATCH_SIZE)) {
       const results = await Promise.allSettled(
         batch.map(async (station) => {
           if (station.operator && failedOperatorRecordIds.has(station.operator.sourceRecordId)) {
@@ -499,13 +622,15 @@ export const runEipaImport = async (): Promise<EipaImportResult> => {
       if (
         processed === batch.length ||
         processed % PROGRESS_STEP === 0 ||
-        processed === stationsToImport.length
+        processed === stationsToUpsert.length
       ) {
-        console.log(`[EIPA] upserting ${processed}/${stationsToImport.length}`);
+        console.log(`[EIPA] upserting ${processed}/${stationsToUpsert.length}`);
       }
     }
 
     console.timeEnd("[EIPA] upsert");
+
+    const comparableCount = upserted + rekey.deferredCount;
 
     let status =
       invalid.length === 0
@@ -521,7 +646,7 @@ export const runEipaImport = async (): Promise<EipaImportResult> => {
 
     if (status === IngestionStatus.SUCCESS) {
       try {
-        const isRegression = await checkForRecordCountRegression(source.id, upserted);
+        const isRegression = await checkForRecordCountRegression(source.id, comparableCount);
         if (isRegression) {
           status = IngestionStatus.PARTIAL;
           errorMessage = `record count regression: ${upserted} upserted vs recent average`;
@@ -540,15 +665,16 @@ export const runEipaImport = async (): Promise<EipaImportResult> => {
         importLimit,
         status,
         fetchedCount: normalized.length,
-        previousFetchedCount: await getPreviousFetchedCount(source.id),
+        previousFetchedCount,
       });
       if (skipReason) {
         console.warn(`[EIPA] skipping stale station prune: ${skipReason}`);
         prune = { skipped: skipReason };
       } else {
-        prune = await pruneStaleStations(
-          normalized.map((station) => station.sourceRecordId),
-        );
+        prune = await pruneStaleStations([
+          ...normalized.map((station) => station.sourceRecordId),
+          ...rekey.retainedRecordIds,
+        ]);
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -580,7 +706,7 @@ export const runEipaImport = async (): Promise<EipaImportResult> => {
       }
 
       // Check total station count regression
-      const countResult = await checkStationCountRegression(source.id, upserted);
+      const countResult = await checkStationCountRegression(source.id, comparableCount);
       if (countResult.detected) {
         alerts.push(
           `Total stations dropped from ${countResult.previousTotal} to ${countResult.currentTotal} (${countResult.percentChange.toFixed(1)}%)`
@@ -610,6 +736,7 @@ export const runEipaImport = async (): Promise<EipaImportResult> => {
         skippedDynamic: true,
         validCount: valid.length,
         invalidSample: invalid.slice(0, 20),
+        rekey: rekey.summary,
         provinceMetrics,
         alerts: alerts.length > 0 ? alerts : undefined,
         prune,

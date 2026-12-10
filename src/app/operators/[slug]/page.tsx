@@ -219,7 +219,7 @@ const OperatorLandingPage = async ({
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button as={Link} href={allStationsHref}>
+          <Button as={Link} href={allStationsHref} rel="nofollow">
             {t("allStationsCta", { name })}
           </Button>
           <Button as={Link} href="/operators" variant="secondary">
