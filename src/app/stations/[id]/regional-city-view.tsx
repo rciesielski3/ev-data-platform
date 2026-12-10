@@ -232,6 +232,7 @@ export const RegionalCityView = async ({ city }: { city: RegionalCity }) => {
                           </p>
                           <Link
                             href={`/stations?location=${city.slug}&operator=${encodeURIComponent(operator.name)}`}
+                            rel="nofollow"
                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-cream transition-all duration-300 hover:bg-sun hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest motion-safe:group-hover:-rotate-45"
                             aria-label={t("viewStationsLink")}
                           >
@@ -260,6 +261,7 @@ export const RegionalCityView = async ({ city }: { city: RegionalCity }) => {
           <Button
             as={Link}
             href={buildRegionalStationsHref(city)}
+            rel={city.match.type === "city" ? "nofollow" : undefined}
             variant="secondary"
             className="!border-cream/40 !text-cream hover:!border-cream hover:!bg-cream hover:!text-forest focus-visible:!outline-sun"
           >

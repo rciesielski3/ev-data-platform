@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BatteryChargingIcon, Building2Icon, PlugIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -17,6 +18,19 @@ import { localizeFallback } from "@/lib/display/localize-fallback";
 import { getOperatorIntelligenceRows, getOperatorPages } from "@/lib/db/cached-queries";
 
 export const revalidate = 86400; // 24 hours
+
+export const generateMetadata = async ({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}): Promise<Metadata> => {
+  const [page = "1"] = [(await searchParams).page].flat();
+  const alternates = { canonical: "/operators" };
+
+  return parseInt(page, 10) > 1
+    ? { alternates, robots: { index: false, follow: true } }
+    : { alternates };
+};
 
 const getSummary = (rows: OperatorIntelligenceRow[]) => {
   const totalStations = rows.reduce((total, row) => total + row.stationCount, 0);

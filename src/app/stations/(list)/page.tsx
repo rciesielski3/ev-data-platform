@@ -555,6 +555,7 @@ const StationsPage = async ({
               {filters.page > 1 && (
                 <Link
                   href={buildStationSearchHref(filters, filters.page - 1)}
+                  rel="nofollow"
                   className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-medium text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                 >
                   {tCommon("previous")}
@@ -566,6 +567,7 @@ const StationsPage = async ({
               {filters.page < totalPages && (
                 <Link
                   href={buildStationSearchHref(filters, filters.page + 1)}
+                  rel="nofollow"
                   className="rounded-full border border-forest/25 px-5 py-2.5 text-sm font-medium text-forest transition-colors hover:border-forest hover:bg-forest hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                 >
                   {tCommon("next")}

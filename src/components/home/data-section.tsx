@@ -43,6 +43,7 @@ export const DataSection = ({ content }: { content: HomeContent }) => {
                 >
                   <Link
                     href={`/stations?location=${encodeURIComponent(province.key)}`}
+                    rel="nofollow"
                     className={`${styles.mosaic} ${tone} group relative flex h-24 flex-col justify-between rounded-2xl p-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
                   >
                     <span className="pr-5 text-xs font-medium leading-tight">{province.name}</span>
