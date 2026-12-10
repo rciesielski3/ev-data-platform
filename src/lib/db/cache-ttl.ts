@@ -1,0 +1,1 @@
+export const DATA_REVALIDATE_SECONDS = 86400;

@@ -22,7 +22,7 @@ import { SITE_URL } from "@/lib/config/site";
 import { formatDisplayDate, formatDisplayNumber } from "@/lib/display/data-display";
 import { localizeFallback } from "@/lib/display/localize-fallback";
 import type { SupportedLocale } from "@/lib/i18n/constants";
-import { getLatestSnapshot } from "@/lib/snapshots/get-snapshots";
+import { getLatestPrecomputedStats } from "@/lib/snapshots/get-snapshots";
 
 export const revalidate = 3600;
 
@@ -211,13 +211,13 @@ export default async function StateOfChargingPage() {
   let chargePoints: ReturnType<typeof readChargePointTotals>;
 
   try {
-    let latestSnapshot: Awaited<ReturnType<typeof getLatestSnapshot>>;
-    [provinceRows, operatorRows, latestSnapshot] = await Promise.all([
+    let latestStats: Awaited<ReturnType<typeof getLatestPrecomputedStats>>;
+    [provinceRows, operatorRows, latestStats] = await Promise.all([
       getProvinceIntelligenceRows(),
       getOperatorIntelligenceRows(),
-      getLatestSnapshot().catch(() => null),
+      getLatestPrecomputedStats().catch(() => null),
     ]);
-    chargePoints = readChargePointTotals(latestSnapshot?.precomputedStats);
+    chargePoints = readChargePointTotals(latestStats?.precomputedStats);
   } catch (error) {
     console.error("Failed to fetch state of charging snapshot data:", error);
     return (

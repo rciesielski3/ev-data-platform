@@ -9,7 +9,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { ActionSection } from "@/components/ui/ActionSection";
 import { type ProvinceIntelligenceRow } from "@/features/charging/province-intelligence";
 import { getProvincePopulationAndArea } from "@/features/charging/province-population";
-import { prisma } from "@/lib/db/prisma";
+import { getLatestSnapshot } from "@/lib/snapshots/get-snapshots";
 import type { ProvincePrecomputedStats } from "@/lib/snapshots/types";
 
 export const revalidate = 86400;
@@ -18,10 +18,7 @@ async function getProvinceStatsFromSnapshot(): Promise<
   Record<string, ProvincePrecomputedStats> | null
 > {
   try {
-    const snapshot = await prisma.dailySnapshot.findFirst({
-      orderBy: { snapshotDate: "desc" },
-      select: { provinceMetrics: true, snapshotDate: true },
-    });
+    const snapshot = await getLatestSnapshot();
 
     if (!snapshot?.provinceMetrics || !Array.isArray(snapshot.provinceMetrics)) {
       return null;

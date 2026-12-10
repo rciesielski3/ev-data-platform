@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
@@ -116,7 +118,7 @@ const getHighestPowerStationRows = async (): Promise<HighestPowerStationRow[]> =
   return stationRows;
 };
 
-const getInsightsData = async () => {
+const getInsightsData = unstable_cache(async () => {
   const [
     snapshot,
     operatorRows,
@@ -156,7 +158,7 @@ const getInsightsData = async () => {
       stationCount: row._count.id,
     })),
   });
-};
+}, ["insights-data"], { revalidate: DATA_REVALIDATE_SECONDS });
 
 export default async function InsightsPage() {
   const t = await getTranslations("insights");

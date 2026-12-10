@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import { unstable_cache } from "next/cache";
 
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/features/charging/operator-intelligence";
 import type { CorridorStationInput } from "@/features/corridors/gap-detection";
 import { prisma } from "@/lib/db/prisma";
+import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 
 /**
  * Fetches every charging station with the fields needed for province-level
@@ -48,7 +50,7 @@ export const getProvinceIntelligenceRows = unstable_cache(
     return buildProvinceIntelligenceRows(stations);
   },
   ["province-intelligence-rows-v2"],
-  { revalidate: 3600 },
+  { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
 /**
@@ -85,7 +87,7 @@ export const getOperatorIntelligenceRows = unstable_cache(
     return buildOperatorIntelligenceRows(stations);
   },
   ["operator-intelligence-rows-v2"],
-  { revalidate: 3600 },
+  { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
 export const getOperatorPages = unstable_cache(
@@ -109,21 +111,15 @@ export const getOperatorPages = unstable_cache(
 );
 
 /**
- * Fetches every charging station's coordinates and connector power for
- * corridor gap analysis. Memoized per request via React's `cache()`.
+ * Reads every charging station's coordinates and connector power for corridor
+ * gap analysis from the bundled snapshot, so it never wakes the database.
  */
-export const getCorridorStations = cache(
-  async (): Promise<CorridorStationInput[]> =>
-    prisma.chargingStation.findMany({
-      select: {
-        latitude: true,
-        longitude: true,
-        connectors: {
-          select: {
-            powerKw: true,
-            connectorType: true,
-          },
-        },
-      },
-    }),
-);
+export const getCorridorStations = cache(async (): Promise<CorridorStationInput[]> => {
+  const { stations } = await loadFallbackStations();
+
+  return stations.map(({ latitude, longitude, connectors }) => ({
+    latitude,
+    longitude,
+    connectors: connectors.map(({ powerKw, connectorType }) => ({ powerKw, connectorType })),
+  }));
+});

@@ -1,5 +1,9 @@
 import { vi } from "vitest";
 
+vi.mock("next/cache", () => ({
+  unstable_cache: <T extends (...args: never[]) => unknown>(fn: T) => fn,
+}));
+
 // Global Prisma mock for all integration tests
 vi.mock("@/lib/db/prisma", () => {
   // Snapshots storage

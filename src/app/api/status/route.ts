@@ -1,6 +1,8 @@
 import { unstable_cache } from "next/cache";
 import { NextResponse } from "next/server";
 
+import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
+import { DatabaseBudgetPausedError } from "@/lib/budget/database-budget-paused-error";
 import { prisma } from "@/lib/db/prisma";
 
 export const dynamic = "force-dynamic";
@@ -20,10 +22,10 @@ const getStatusData = unstable_cache(
     return { evCount, stationCount, latestRuns };
   },
   ["api-status"],
-  { revalidate: 300 },
+  { revalidate: 3600 },
 );
 
-export const GET = async () => {
+const buildStatusResponse = async () => {
   const { evCount, stationCount, latestRuns } = await getStatusData();
 
   return NextResponse.json({
@@ -40,4 +42,14 @@ export const GET = async () => {
       recordsFailed: run.recordsFailed,
     })),
   });
+};
+
+export const GET = async () => {
+  try {
+    await throwIfBudgetPaused("all");
+    return await buildStatusResponse();
+  } catch (error) {
+    if (!(error instanceof DatabaseBudgetPausedError)) console.error("status: failed to read", error);
+    return NextResponse.json({ error: "Status is not available right now." }, { status: 503 });
+  }
 };

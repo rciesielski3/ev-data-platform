@@ -63,10 +63,28 @@ describe("station detail served from the snapshot first", () => {
     expect(mocks.getStationById).toHaveBeenCalledWith("cold");
   });
 
-  it("uses the database for an id missing from the snapshot", async () => {
-    await generateStationDetailMetadata("cnew");
+  it("uses the database for an id created after the snapshot was exported", async () => {
+    const freshId = `c${Date.now().toString(36).padStart(8, "0")}abcdefghijklmnop`;
+    await generateStationDetailMetadata(freshId);
 
-    expect(mocks.getStationById).toHaveBeenCalledWith("cnew");
+    expect(mocks.getStationById).toHaveBeenCalledWith(freshId);
+  });
+
+  it.each(["cabcdefgh0000000000000000", "910", "not-an-id"])(
+    "answers not found for the dead id %s without a database call",
+    async (id) => {
+      const metadata = await generateStationDetailMetadata(id);
+
+      expect(metadata.robots).toEqual({ index: false, follow: false });
+      expect(mocks.getStationById).not.toHaveBeenCalled();
+      expect(mocks.findUnique).not.toHaveBeenCalled();
+    },
+  );
+
+  it("returns without a query for a numeric id that is not in the snapshot", async () => {
+    await expect(redirectLegacyStationId("424242")).resolves.toBeUndefined();
+    expect(mocks.findUnique).not.toHaveBeenCalled();
+    expect(mocks.getStationById).not.toHaveBeenCalled();
   });
 
   it("redirects a legacy numeric id to the database id without a query", async () => {

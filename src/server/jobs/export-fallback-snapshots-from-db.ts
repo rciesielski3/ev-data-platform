@@ -85,6 +85,9 @@ const main = async () => {
 
   const stations = buildStationRecords(stationRows);
   const vehicles = buildVehicleRecords(vehicleRows);
+  if (vehicles.length < vehicleRows.length) {
+    console.warn(`[fallback-db] ${vehicleRows.length - vehicles.length} vehicles without specs are not in the snapshot and will 404`);
+  }
   const next = { stations: stations.length, vehicles: vehicles.length };
   const committed = {
     stations: countCommitted("stations.json", "stations"),

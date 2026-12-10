@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -168,7 +169,7 @@ const getCachedStationsData = (filters: ReturnType<typeof parseStationSearchPara
       filters.location || "",
       filters.page.toString(),
     ],
-    { revalidate: 3600 },
+    { revalidate: DATA_REVALIDATE_SECONDS },
   )();
 
 const getStationsData = async (filters: ReturnType<typeof parseStationSearchParams>) => {
