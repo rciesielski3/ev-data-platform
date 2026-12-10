@@ -4,22 +4,24 @@ import { GaClient, createGaClient } from "./ga-client";
 // Mock the Google Analytics Data API
 vi.mock("@google-analytics/data", () => {
   return {
-    BetaAnalyticsDataClient: vi.fn().mockImplementation(() => ({
-      runReport: vi.fn().mockResolvedValue([
-        {
-          totals: [
-            {
-              metricValues: [
-                { value: "1000" },
-                { value: "500" },
-                { value: "250" },
-                { value: "45.5" },
-              ],
-            },
-          ],
-        },
-      ]),
-    })),
+    BetaAnalyticsDataClient: vi.fn().mockImplementation(function () {
+      return {
+        runReport: vi.fn().mockResolvedValue([
+          {
+            totals: [
+              {
+                metricValues: [
+                  { value: "1000" },
+                  { value: "500" },
+                  { value: "250" },
+                  { value: "45.5" },
+                ],
+              },
+            ],
+          },
+        ]),
+      };
+    }),
   };
 });
 
