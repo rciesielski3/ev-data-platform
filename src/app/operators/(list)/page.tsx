@@ -16,6 +16,7 @@ import { formatConnectorPower, formatInteger } from "@/features/charging/insight
 import { buildOperatorPageHrefLookup } from "@/features/charging/operator-pages";
 import { localizeFallback } from "@/lib/display/localize-fallback";
 import { getOperatorIntelligenceRows, getOperatorPages } from "@/lib/db/cached-queries";
+import { generatePageMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 86400; // 24 hours
 
@@ -25,11 +26,16 @@ export const generateMetadata = async ({
   searchParams: Promise<{ page?: string | string[] }>;
 }): Promise<Metadata> => {
   const [page = "1"] = [(await searchParams).page].flat();
-  const alternates = { canonical: "/operators" };
+  const t = await getTranslations("operators");
+  const metadata = generatePageMetadata({
+    path: "/operators",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  });
 
   return parseInt(page, 10) > 1
-    ? { alternates, robots: { index: false, follow: true } }
-    : { alternates };
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata;
 };
 
 const getSummary = (rows: OperatorIntelligenceRow[]) => {
