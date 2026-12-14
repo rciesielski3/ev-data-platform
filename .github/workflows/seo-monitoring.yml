@@ -2,24 +2,64 @@ name: SEO Monitoring
 
 on:
   schedule:
-    # Run weekly on Mondays at 2 AM UTC
-    - cron: '0 2 * * 1'
+    - cron: "0 2 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  seo-audit:
+  seo-smoke:
     runs-on: ubuntu-latest
-    name: SEO Audit Check
+    timeout-minutes: 10
+    env:
+      SITE: https://evsource.pl
+      UA: Googlebot/2.1 (+http://www.google.com/bot.html)
 
     steps:
-      - name: Verify robots.txt exists
+      - name: Check robots.txt and sitemap
         run: |
-          curl -s https://evsource.pl/robots.txt | head -5 || echo "Note: robots.txt check (optional)"
+          curl -fsS "$SITE/robots.txt" | grep -q "^Sitemap: $SITE/sitemap.xml"
+          curl -fsS "$SITE/sitemap.xml" -o sitemap.xml
+          count=$(grep -c "<loc>" sitemap.xml)
+          echo "sitemap urls: $count"
+          test "$count" -gt 1000
 
-      - name: Verify sitemap is accessible
+      - name: Check canonical and title are in head for Googlebot
         run: |
-          curl -s -o /dev/null -w "%{http_code}" https://evsource.pl/sitemap.xml | grep -E "200|301" && echo "Sitemap accessible"
+          station=$(grep -o "$SITE/stations/c[a-z0-9]\{24\}" sitemap.xml | head -1)
+          vehicle=$(grep -o "$SITE/vehicles/c[a-z0-9]\{24\}" sitemap.xml | head -1)
+          test -n "$station" && test -n "$vehicle"
+          failed=0
+          for url in "$SITE/" "$SITE/operators" "$SITE/vehicles" "$SITE/blog" "$station" "$vehicle"; do
+            curl -fsS -A "$UA" "$url" -o page.html
+            if python3 -I - page.html <<'PY'
+          import sys
+          html = open(sys.argv[1], encoding="utf-8").read()
+          head_end = html.find("</head>")
+          for needle in ('rel="canonical"', "<title>"):
+              position = html.find(needle)
+              if position < 0 or position > head_end:
+                  sys.exit(1)
+          PY
+            then echo "ok   $url"; else echo "FAIL $url: canonical or title outside head"; failed=1; fi
+          done
+          exit "$failed"
 
-      - name: Check for crawl errors (informational)
+      - name: Check status codes of sampled sitemap urls
         run: |
-          echo "Monitoring enabled. Check Google Search Console for crawl error details."
+          failed=0
+          for url in $(grep -o "<loc>[^<]*" sitemap.xml | sed 's/<loc>//' | sort -R | head -n 25); do
+            code=$(curl -s -o /dev/null -A "$UA" -w "%{http_code}" "$url")
+            if [ "$code" != "200" ]; then echo "FAIL $code $url"; failed=1; fi
+          done
+          exit "$failed"
+
+      - name: Check unknown records answer 404
+        run: |
+          failed=0
+          for path in /vehicles/doesnotexist /stations/doesnotexist; do
+            code=$(curl -s -o /dev/null -A "$UA" -w "%{http_code}" "$SITE$path")
+            if [ "$code" != "404" ]; then echo "FAIL $code $path"; failed=1; fi
+          done
+          exit "$failed"
