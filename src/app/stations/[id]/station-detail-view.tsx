@@ -11,6 +11,7 @@ import {
   buildStationSummaryParts,
   buildSummarySentence,
 } from "@/features/charging/station-summary";
+import { resolveCanonicalStationId } from "@/features/charging/station-canonical";
 import { getMaxPlausiblePowerKw } from "@/features/charging/connectors";
 import { buildStationPlaceJsonLd } from "@/features/charging/station-seo";
 import {
@@ -79,8 +80,12 @@ export const generateStationDetailMetadata = async (
     maxPowerKw: getMaxPlausiblePowerKw(station.connectors),
   });
 
+  const canonicalId = fromSnapshot
+    ? id
+    : resolveCanonicalStationId(await loadFallbackStations(), id);
+
   const { alternates, ...metadata } = generatePageMetadata({
-    path: `/stations/${id}`,
+    path: `/stations/${canonicalId}`,
     title: buildStationMetaTitle(
       summaryParts,
       pickReadableStationName([station.name]),
