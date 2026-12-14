@@ -340,3 +340,14 @@ describe("buildStationSearchHref", () => {
     expect(href).toBe("/stations?page=2");
   });
 });
+
+describe("buildStationWhere with a full province name", () => {
+  it("matches only that province, ignoring substring and nearby matches", () => {
+    const where = buildStationWhere(
+      { location: "Opolskie", page: 1 },
+      { latitude: 50.67, longitude: 17.92, radiusKm: 10 },
+    );
+
+    expect(where).toEqual({ AND: [{ province: { equals: "opolskie", mode: "insensitive" } }] });
+  });
+});

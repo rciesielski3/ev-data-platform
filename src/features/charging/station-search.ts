@@ -6,6 +6,7 @@ import {
   getConnectorCurrentType,
   type ConnectorCurrentType,
 } from "@/features/charging/connectors";
+import { REGIONAL_CITIES } from "@/lib/config/regional-cities";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
 const MAX_PAGE = 500;
@@ -194,6 +195,11 @@ const buildNearbyCoordinateWhere = ({
   };
 };
 
+export const findExactProvince = (location: string): string | undefined =>
+  REGIONAL_CITIES.filter((region) => region.match.type === "province")
+    .flatMap((region) => region.match.values)
+    .find((province) => province.toLowerCase() === location.trim().toLowerCase());
+
 export const buildStationWhere = (
   filters: StationSearchFilters,
   geocodedLocation?: GeocodedStationLocation | null,
@@ -255,7 +261,11 @@ export const buildStationWhere = (
     });
   }
 
-  if (filters.location) {
+  const province = filters.location ? findExactProvince(filters.location) : undefined;
+
+  if (province) {
+    and.push({ province: { equals: province, mode: "insensitive" } });
+  } else if (filters.location) {
     const locationMatches: Prisma.ChargingStationWhereInput[] = [
       { city: textFilter(filters.location) },
       { province: textFilter(filters.location) },

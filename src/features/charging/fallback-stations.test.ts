@@ -128,3 +128,16 @@ describe("buildFallbackStationDetail dbId matching", () => {
     expect(buildFallbackStationDetail(withDbId, "cmother", generatedAt)).toBeNull();
   });
 });
+
+describe("fallback location filter with a full province name", () => {
+  it("does not match provinces that only contain the name", () => {
+    const mixed = [
+      station({ id: "o", province: "opolskie" }),
+      station({ id: "w", province: "wielkopolskie" }),
+    ];
+
+    const result = buildFallbackStationsData(mixed, { location: "opolskie", page: 1 }, 20, generatedAt);
+
+    expect(result.stations.map((s) => s.id)).toEqual(["o"]);
+  });
+});
