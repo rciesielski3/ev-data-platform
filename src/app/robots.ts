@@ -22,7 +22,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: SCRAPER_USER_AGENTS, disallow: "/" },
       {
         userAgent: "*",
-        allow: "/",
+        allow: ["/", "/operators/*/opengraph-image", "/stations/*/opengraph-image"],
         disallow: ["/api/", "/dashboard/", "/*?"],
       },
     ],

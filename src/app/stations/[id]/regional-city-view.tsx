@@ -16,6 +16,7 @@ import { CONNECTOR_KNOWLEDGE } from "@/features/charging/connectors";
 import {
   buildRegionalCityLocation,
   buildRegionalMapHref,
+  buildRegionalOperatorHref,
   buildRegionalStationsHref,
   summarizeRegionalOperatorStats,
   type RegionalOperatorSummary,
@@ -231,7 +232,7 @@ export const RegionalCityView = async ({ city }: { city: RegionalCity }) => {
                             {t("importedLabel", { date: formatDisplayDate(snapshotDate || new Date(), locale) })} / {t("sourceLabel", { date: formatDisplayDate(operatorStats.newestUpdateDate, locale) })}
                           </p>
                           <Link
-                            href={`/stations?location=${city.slug}&operator=${encodeURIComponent(operator.name)}`}
+                            href={buildRegionalOperatorHref(city, operator.name)}
                             rel="nofollow"
                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest text-cream transition-all duration-300 hover:bg-sun hover:text-forest focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest motion-safe:group-hover:-rotate-45"
                             aria-label={t("viewStationsLink")}

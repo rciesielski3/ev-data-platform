@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
@@ -13,6 +14,10 @@ import {
   type CoverageAnalysis,
 } from "@/features/charging/coverage-analysis";
 import { getProvinceIntelligenceRows } from "@/lib/db/cached-queries";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/coverage" },
+};
 
 export const revalidate = 300;
 

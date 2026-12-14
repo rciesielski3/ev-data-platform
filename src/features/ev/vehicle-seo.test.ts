@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildVehicleProductJsonLd,
   buildVehicleSeoHighlights,
+  buildVehicleSeoName,
 } from "@/features/ev/vehicle-seo";
 
 describe("buildVehicleSeoHighlights", () => {
@@ -81,5 +82,17 @@ describe("buildVehicleProductJsonLd", () => {
         value: "75 kWh",
       },
     ]);
+  });
+});
+
+describe("buildVehicleSeoName", () => {
+  const vehicle = { brand: { name: "Audi" }, modelName: "Q4 e-tron", variantName: null, year: 2024 };
+
+  it("adds the model year so yearly editions get distinct titles", () => {
+    expect(buildVehicleSeoName(vehicle)).toBe("Audi Q4 e-tron 2024");
+  });
+
+  it("skips missing variant and year", () => {
+    expect(buildVehicleSeoName({ ...vehicle, year: null })).toBe("Audi Q4 e-tron");
   });
 });

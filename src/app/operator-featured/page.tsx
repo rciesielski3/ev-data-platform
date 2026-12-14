@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Bookmark, BadgeCheck, Check, Eye, ShieldCheck, TrendingUp, Zap, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import Button from "@/components/ui/Button";
 import Hero from "@/components/ui/Hero";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/operator-featured" },
+};
 
 export const revalidate = 3600;
 

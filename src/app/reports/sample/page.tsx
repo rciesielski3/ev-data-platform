@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import { unstable_cache } from "next/cache";
@@ -30,6 +31,10 @@ import {
   getProvinceIntelligenceRows,
 } from "@/lib/db/cached-queries";
 import { prisma } from "@/lib/db/prisma";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/reports/sample" },
+};
 
 export const revalidate = 3600;
 

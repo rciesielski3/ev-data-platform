@@ -5,6 +5,7 @@ import {
   buildRegionalCityStats,
   buildRegionalCityWhere,
   buildRegionalMapHref,
+  buildRegionalOperatorHref,
   buildRegionalStationsHref,
   findRegionalCity,
   findRegionalProvince,
@@ -246,5 +247,27 @@ describe("buildRegionalCityStats implausible power", () => {
     ]);
 
     expect(stats.maxPowerKw).toBe(400);
+  });
+});
+
+describe("buildRegionalOperatorHref", () => {
+  it("filters by the stored province name, not the page slug", () => {
+    const province = findRegionalCity("wojewodztwo-mazowieckie")!;
+
+    expect(buildRegionalOperatorHref(province, "Ekoenergetyka S.A.")).toBe(
+      "/stations?location=mazowieckie&operator=Ekoenergetyka%20S.A.",
+    );
+  });
+
+  it("filters by the city name with Polish letters", () => {
+    expect(buildRegionalOperatorHref(findRegionalCity("krakow")!, "Orlen")).toBe(
+      "/stations?location=Krak%C3%B3w&operator=Orlen",
+    );
+  });
+
+  it("keeps the slug when a region spans several cities", () => {
+    expect(buildRegionalOperatorHref(findRegionalCity("trojmiasto")!, "Orlen")).toBe(
+      "/stations?location=trojmiasto&operator=Orlen",
+    );
   });
 });

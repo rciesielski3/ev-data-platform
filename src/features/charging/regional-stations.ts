@@ -44,6 +44,12 @@ export const buildRegionalStationsHref = (city: RegionalCity): string =>
     ? `/stations?q=${encodeURIComponent(city.match.values[0])}`
     : "/stations";
 
+export const buildRegionalOperatorHref = (city: RegionalCity, operatorName: string): string => {
+  const location = city.match.values.length === 1 ? city.match.values[0] : city.slug;
+
+  return `/stations?location=${encodeURIComponent(location)}&operator=${encodeURIComponent(operatorName)}`;
+};
+
 export const buildRegionalMapHref = (city: RegionalCity): string =>
   city.match.type === "province"
     ? `/map?province=${encodeURIComponent(city.match.values[0])}`

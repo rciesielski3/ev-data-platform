@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -8,6 +9,10 @@ import PageHeader from "@/components/ui/PageHeader";
 import { createLeadSubmission } from "@/lib/db/lead-submissions";
 import { leadSubmissionSchema } from "@/lib/validators/lead-submission";
 import { FileBarChart, Link2, MessageSquare, Package } from "lucide-react";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
+};
 
 export const dynamic = "force-dynamic";
 

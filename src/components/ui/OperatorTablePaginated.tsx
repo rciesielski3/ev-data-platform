@@ -149,6 +149,21 @@ export const OperatorTablePaginated = ({
     return `?${params.toString()}`;
   };
 
+  const renderStepLink = (label: string, page: number, disabled: boolean) => {
+    const className =
+      "inline-flex min-h-10 items-center rounded-full border border-forest/20 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun";
+
+    return disabled ? (
+      <span aria-disabled="true" className={`${className} bg-forest/5 text-forest/70 opacity-50`}>
+        {label}
+      </span>
+    ) : (
+      <a href={createPageUrl(page)} rel="nofollow" className={`${className} bg-paper text-forest hover:bg-sun`}>
+        {label}
+      </a>
+    );
+  };
+
   const getPaginationButtons = () => {
     if (totalPages <= 7) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -183,17 +198,7 @@ export const OperatorTablePaginated = ({
             {rows.length}
           </div>
           <div className="flex gap-2">
-            <a
-              href={createPageUrl(currentPage - 1)}
-              rel="nofollow"
-              className={`inline-flex min-h-10 items-center rounded-full border border-forest/20 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
-                currentPage === 1
-                  ? "pointer-events-none bg-forest/5 text-forest/70 opacity-50"
-                  : "bg-paper text-forest hover:bg-sun"
-              }`}
-            >
-              Previous
-            </a>
+            {renderStepLink("Previous", currentPage - 1, currentPage === 1)}
             <div className="flex items-center gap-1">
               {getPaginationButtons().map((page) =>
                 page === -1 ? (
@@ -219,17 +224,7 @@ export const OperatorTablePaginated = ({
                 ),
               )}
             </div>
-            <a
-              href={createPageUrl(currentPage + 1)}
-              rel="nofollow"
-              className={`inline-flex min-h-10 items-center rounded-full border border-forest/20 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
-                currentPage === totalPages
-                  ? "pointer-events-none bg-forest/5 text-forest/70 opacity-50"
-                  : "bg-paper text-forest hover:bg-sun"
-              }`}
-            >
-              Next
-            </a>
+            {renderStepLink("Next", currentPage + 1, currentPage === totalPages)}
           </div>
         </div>
       )}

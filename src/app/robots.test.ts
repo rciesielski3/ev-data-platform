@@ -8,7 +8,14 @@ describe("robots", () => {
     const list = Array.isArray(rules) ? rules : [rules];
 
     expect(list[0]).toMatchObject({ userAgent: SCRAPER_USER_AGENTS, disallow: "/" });
-    expect(list[1]).toMatchObject({ userAgent: "*", allow: "/" });
+    expect(list[1]).toMatchObject({ userAgent: "*" });
+  });
+
+  it("lets crawlers fetch generated share images despite the query string block", () => {
+    const { rules } = robots();
+    const list = Array.isArray(rules) ? rules : [rules];
+
+    expect(list[1].allow).toEqual(["/", "/operators/*/opengraph-image", "/stations/*/opengraph-image"]);
   });
 
   it("never blocks search engines", () => {

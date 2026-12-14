@@ -7,6 +7,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const t = await getTranslations("privacy");
 
   return {
+    alternates: { canonical: "/privacy" },
     title: t("title"),
     description: t("description"),
   };

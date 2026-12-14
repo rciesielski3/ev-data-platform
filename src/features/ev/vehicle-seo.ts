@@ -72,3 +72,13 @@ export const buildVehicleProductJsonLd = ({
 
   return jsonLd;
 };
+
+export const buildVehicleSeoName = (vehicle: {
+  brand: { name: string };
+  modelName: string;
+  variantName: string | null;
+  year: number | null;
+}) =>
+  [vehicle.brand.name, vehicle.modelName, vehicle.variantName, vehicle.year]
+    .filter(Boolean)
+    .join(" ");
