@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -47,11 +49,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Open pull request with the refreshed snapshot
+      - name: Compare and test the refreshed snapshot
+        id: snapshot
         if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: chore/refresh-fallback-snapshots
         run: |
           changed=0
           for name in stations vehicles; do
@@ -61,20 +61,34 @@ jobs:
           done
           if [ "$changed" = 0 ]; then
             echo "Snapshot data unchanged"
-            exit 0
+          else
+            cp "$RUNNER_TEMP"/fallback-snapshots/*.json src/data/fallback/
+            npx vitest run src/lib/fallback src/features/charging/fallback-stations.test.ts src/features/ev/fallback-vehicles.test.ts
           fi
-          cp "$RUNNER_TEMP"/fallback-snapshots/*.json src/data/fallback/
-          npx vitest run src/lib/fallback src/features/charging/fallback-stations.test.ts src/features/ev/fallback-vehicles.test.ts
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      # Separate from the step above so that the tests do not run in a step that holds the token.
+      - name: Open pull request with the refreshed snapshot
+        if: steps.snapshot.outputs.changed == '1'
+        env:
+          # Pull requests pushed or opened with github.token have their CI runs held for manual approval.
+          GH_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN || github.token }}
+          HAS_PR_TOKEN: ${{ secrets.SNAPSHOT_PR_TOKEN != '' }}
+          BRANCH: chore/refresh-fallback-snapshots
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$BRANCH"
-          git add src/data/fallback
-          git commit -m "chore: refresh fallback snapshots from the database"
-          git push --force origin "$BRANCH"
+          git -c core.hooksPath=/dev/null checkout -B "$BRANCH"
+          git -c core.hooksPath=/dev/null add src/data/fallback
+          git -c core.hooksPath=/dev/null commit -m "chore: refresh fallback snapshots from the database"
+          gh auth setup-git
+          git -c core.hooksPath=/dev/null push --force origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
             gh pr create --base main --head "$BRANCH" \
               --title "chore: refresh fallback snapshots from the database" \
-              --body "Station and vehicle detail pages are served from these files. CI does not start on pull requests opened by Actions; the snapshot tests ran in the export job." \
+              --body "Station and vehicle detail pages are served from these files. The snapshot tests ran in the export job. If the CI runs are waiting for approval, approve them on this pull request." \
               || { echo "::error::Branch $BRANCH pushed, but the pull request could not be created. Open it manually or allow Actions to create pull requests."; exit 1; }
           fi
-          gh workflow run ci.yml --ref "$BRANCH"
+          if [ "$HAS_PR_TOKEN" != true ]; then
+            gh workflow run ci.yml --ref "$BRANCH"
+          fi
