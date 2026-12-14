@@ -31,6 +31,7 @@ vi.mock("@/lib/fallback/stations-snapshot", () => {
     stations: [
       { ...base, id: "910", dbId: "cfull", rawPayload: { pool: {} } },
       { ...base, id: "911", dbId: "cold" },
+      { ...base, id: "912", dbId: "ctwin", rawPayload: { pool: {} } },
     ],
   };
   return { loadFallbackStations: async () => snapshot };
@@ -51,6 +52,14 @@ describe("station detail served from the snapshot first", () => {
 
   it("stays indexable with a canonical and does not touch the database", async () => {
     const metadata = await generateStationDetailMetadata("cfull");
+
+    expect(metadata.robots).toBeUndefined();
+    expect(String(metadata.alternates?.canonical)).toContain("/stations/cfull");
+    expect(mocks.getStationById).not.toHaveBeenCalled();
+  });
+
+  it("declares the sibling with the smallest id as canonical and stays indexable", async () => {
+    const metadata = await generateStationDetailMetadata("ctwin");
 
     expect(metadata.robots).toBeUndefined();
     expect(String(metadata.alternates?.canonical)).toContain("/stations/cfull");
