@@ -11,6 +11,7 @@ import {
 import {
   buildVehicleProductJsonLd,
   buildVehicleSeoHighlights,
+  buildVehicleSeoName,
 } from "@/features/ev/vehicle-seo";
 import { buildFallbackVehicleDetail } from "@/features/ev/fallback-vehicles";
 import { formatDrivetrainLabel } from "@/features/ev/vehicle-search";
@@ -67,15 +68,6 @@ const loadVehicle = async (id: string) => {
     return { vehicle, fromSnapshot: !paused };
   }
 };
-
-const buildVehicleSeoName = (vehicle: {
-  brand: { name: string };
-  modelName: string;
-  variantName: string | null;
-}) =>
-  [vehicle.brand.name, vehicle.modelName, vehicle.variantName]
-    .filter(Boolean)
-    .join(" ");
 
 export const generateMetadata = async ({
   params,

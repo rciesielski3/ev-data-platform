@@ -30,6 +30,7 @@ export const revalidate = 600;
 export const generateMetadata = async (): Promise<Metadata> => {
   const t = await getTranslations("map");
   return {
+    alternates: { canonical: "/map" },
     title: t("title") || "Mapa ładowarek EV w Polsce - interaktywna | EVSource",
     description: t("description") || "Interaktywna mapa ładowarek EV w Polsce oparta na rejestrze EIPA/UDT. Przeglądaj stacje na mapie, filtruj je i sprawdź operatora oraz złącza.",
   };

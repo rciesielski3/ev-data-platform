@@ -5,6 +5,7 @@ import type { HomeContent } from "@/features/home/home-content";
 import { formatDisplayNumber } from "@/lib/display/data-display";
 
 import CountUp from "@/components/ui/CountUp";
+import { findRegionalProvince } from "@/features/charging/regional-stations";
 import { Donut } from "./donut";
 import { CONNECTOR_LABELS } from "./labels";
 import styles from "./home.module.css";
@@ -34,6 +35,7 @@ export const DataSection = ({ content }: { content: HomeContent }) => {
                   : index < 4
                     ? "bg-forest text-cream"
                     : "bg-forest/10 text-forest";
+              const regionalPage = findRegionalProvince(province.key);
               return (
                 <li
                   key={province.key}
@@ -42,8 +44,12 @@ export const DataSection = ({ content }: { content: HomeContent }) => {
                   style={{ flex: `${province.count} 1 ${Math.round(96 + (province.count / topCount) * 150)}px` }}
                 >
                   <Link
-                    href={`/stations?location=${encodeURIComponent(province.key)}`}
-                    rel="nofollow"
+                    href={
+                      regionalPage
+                        ? `/stations/${regionalPage.slug}`
+                        : `/stations?location=${encodeURIComponent(province.key)}`
+                    }
+                    rel={regionalPage ? undefined : "nofollow"}
                     className={`${styles.mosaic} ${tone} group relative flex h-24 flex-col justify-between rounded-2xl p-3.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest`}
                   >
                     <span className="pr-5 text-xs font-medium leading-tight">{province.name}</span>

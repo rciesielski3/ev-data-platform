@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 
@@ -11,6 +12,10 @@ import { type ProvinceIntelligenceRow } from "@/features/charging/province-intel
 import { getProvincePopulationAndArea } from "@/features/charging/province-population";
 import { getLatestSnapshot } from "@/lib/snapshots/get-snapshots";
 import type { ProvincePrecomputedStats } from "@/lib/snapshots/types";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/provinces" },
+};
 
 export const revalidate = 86400;
 

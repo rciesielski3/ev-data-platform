@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 
 import type { StationMapFilters } from "@/features/charging/station-map";
 import { formatStationMapDto, groupStationMapDtos } from "@/features/charging/station-map";
-import { buildOperatorFilterOptions, type StationSearchFilters } from "@/features/charging/station-search";
+import { buildOperatorFilterOptions, findExactProvince, type StationSearchFilters } from "@/features/charging/station-search";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
 export type StationDetailPayload = {
@@ -55,12 +55,19 @@ const matchesQuery = (station: FallbackStationRecord, q: string) =>
     (value) => includesText(value, q),
   );
 
+const matchesLocation = (station: FallbackStationRecord, location: string) => {
+  const province = findExactProvince(location);
+  if (province) return equalsText(station.province, province);
+
+  return [station.city, station.province, station.address].some((value) => includesText(value, location));
+};
+
 const matchesFilters = (station: FallbackStationRecord, filters: StationSearchFilters) => {
   if (filters.q && !matchesQuery(station, filters.q)) return false;
   if (filters.operator && !includesText(station.operator?.name, filters.operator) && !includesText(station.operator?.normalizedName, filters.operator)) {
     return false;
   }
-  if (filters.location && !includesText(station.city, filters.location) && !includesText(station.province, filters.location) && !includesText(station.address, filters.location)) {
+  if (filters.location && !matchesLocation(station, filters.location)) {
     return false;
   }
   if (filters.connector || filters.minPowerKw) {

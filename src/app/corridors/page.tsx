@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense, cache } from "react";
 
 import { getTranslations } from "next-intl/server";
@@ -15,6 +16,10 @@ import {
 import { formatPercent } from "@/features/charging/insights";
 import { MetricCard } from "@/features/charging/metric-card";
 import { getCorridorStations } from "@/lib/db/cached-queries";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/corridors" },
+};
 
 export const revalidate = 300;
 
