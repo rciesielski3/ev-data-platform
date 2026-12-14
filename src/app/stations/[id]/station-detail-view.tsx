@@ -82,7 +82,7 @@ export const generateStationDetailMetadata = async (
 
   const canonicalId = fromSnapshot
     ? id
-    : resolveCanonicalStationId((await loadFallbackStations()).stations, id);
+    : resolveCanonicalStationId(await loadFallbackStations(), id);
 
   const { alternates, ...metadata } = generatePageMetadata({
     path: `/stations/${canonicalId}`,

@@ -8,7 +8,7 @@ import { REGIONAL_CITIES } from "@/lib/config/regional-cities";
 import { getAllBlogSlugs } from "@/lib/blog/posts";
 import { getOperatorPages } from "@/lib/db/cached-queries";
 import { getOperatorPageHref } from "@/features/charging/operator-pages";
-import { resolveCanonicalStationId } from "@/features/charging/station-canonical";
+import { omitDuplicateStations } from "@/features/charging/station-canonical";
 import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 
 export const revalidate = 86400;
@@ -101,15 +101,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { stations, vehicles } = await loadSitemapRecords();
 
-  const snapshot = await loadFallbackStations();
-  const stationEntries: MetadataRoute.Sitemap = stations
-    .filter((station) => resolveCanonicalStationId(snapshot.stations, station.id) === station.id)
-    .map((station) => ({
-      url: `${SITE_URL}/stations/${station.id}`,
-      lastModified: station.updatedAt,
-      changeFrequency: "weekly",
-      priority: 0.6,
-    }));
+  const stationEntries: MetadataRoute.Sitemap = omitDuplicateStations(await loadFallbackStations(), stations).map((station) => ({
+    url: `${SITE_URL}/stations/${station.id}`,
+    lastModified: station.updatedAt,
+    changeFrequency: "weekly",
+    priority: 0.6,
+  }));
 
   const vehicleEntries: MetadataRoute.Sitemap = vehicles.map((vehicle) => ({
     url: `${SITE_URL}/vehicles/${vehicle.id}`,

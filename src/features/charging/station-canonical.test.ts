@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { FallbackStationRecord } from "@/features/charging/fallback-stations";
-import { resolveCanonicalStationId } from "@/features/charging/station-canonical";
+import { omitDuplicateStations, resolveCanonicalStationId } from "@/features/charging/station-canonical";
 
 const pool = {
   accessibility: "Parking P1",
@@ -31,8 +31,8 @@ const base: FallbackStationRecord = {
   authenticationTypes: ["RFID"],
   operator: { name: "Op", normalizedName: "op" },
   connectors: [
-    { connectorType: "type2", powerKw: 22, cableAttached: false },
     { connectorType: "type2", powerKw: 22, cableAttached: true },
+    { connectorType: "type2", powerKw: 11, cableAttached: true },
   ],
 };
 
@@ -46,13 +46,15 @@ const sibling = (changes: Partial<FallbackStationRecord> = {}): FallbackStationR
   ...changes,
 });
 
-const canonicalOfBase = (other: FallbackStationRecord) => resolveCanonicalStationId([base, other], "cbbb");
+const snapshotOf = (...stations: FallbackStationRecord[]) => ({ generatedAt: "2026-03-01T00:00:00.000Z", stations });
+
+const canonicalOfBase = (other: FallbackStationRecord) => resolveCanonicalStationId(snapshotOf(base, other), "cbbb");
 
 describe("resolveCanonicalStationId", () => {
   it("points identical siblings at the smallest database id", () => {
-    const stations = [base, sibling({ id: "3", dbId: "cccc" }), sibling()];
+    const snapshot = snapshotOf(base, sibling({ id: "3", dbId: "cccc" }), sibling());
 
-    expect(["caaa", "cbbb", "cccc"].map((id) => resolveCanonicalStationId(stations, id))).toEqual([
+    expect(["caaa", "cbbb", "cccc"].map((id) => resolveCanonicalStationId(snapshot, id))).toEqual([
       "caaa",
       "caaa",
       "caaa",
@@ -75,22 +77,28 @@ describe("resolveCanonicalStationId", () => {
     ["address", { address: "Postępu 17B" }],
     ["coordinates", { latitude: 52.180001 }],
     ["operator", { operator: { name: "Other", normalizedName: "other" } }],
-    ["cable", { connectors: [base.connectors[0], base.connectors[0]] }],
-    ["power", { connectors: [base.connectors[0], { ...base.connectors[1], powerKw: 11 }] }],
+    ["power", { connectors: [base.connectors[0], { ...base.connectors[1], powerKw: 7 }] }],
     ["connector count", { connectors: [base.connectors[0]] }],
     ["accessibility", { rawPayload: { ...base.rawPayload, pool: { ...pool, accessibility: "Parking P2" } } }],
     ["opening hours", { rawPayload: { ...base.rawPayload, pool: { ...pool, operating_hours: [] } } }],
     ["payment methods", { rawPayload: { ...base.rawPayload, resolvedPaymentMethods: ["Karta"] } }],
     ["authentication", { rawPayload: { ...base.rawPayload, resolvedAuthMethods: ["SMS"] } }],
     ["completeness", { acceptedPaymentMethods: [], authenticationTypes: [] }],
+    ["freshness status", { sourceUpdatedAt: "2025-10-01T00:00:00.000Z" }],
   ])("keeps stations that differ in %s apart", (_field, changes) => {
     expect(canonicalOfBase(sibling(changes))).toBe("cbbb");
   });
 
-  it("separates unnamed stations that show their external code as the title", () => {
-    const stations = [{ ...base, name: null }, sibling({ name: null })];
+  it("ignores the cable flag, which the page does not render", () => {
+    const connectors = base.connectors.map((connector) => ({ ...connector, cableAttached: false }));
 
-    expect(resolveCanonicalStationId(stations, "cbbb")).toBe("cbbb");
+    expect(canonicalOfBase(sibling({ connectors }))).toBe("caaa");
+  });
+
+  it("separates unnamed stations that show their external code as the title", () => {
+    const snapshot = snapshotOf({ ...base, name: null }, sibling({ name: null }));
+
+    expect(resolveCanonicalStationId(snapshot, "cbbb")).toBe("cbbb");
   });
 
   it("does not group a record the page cannot render from the snapshot", () => {
@@ -99,6 +107,21 @@ describe("resolveCanonicalStationId", () => {
   });
 
   it("returns an id that is not in the snapshot unchanged", () => {
-    expect(resolveCanonicalStationId([base, sibling()], "czzz")).toBe("czzz");
+    expect(resolveCanonicalStationId(snapshotOf(base, sibling()), "czzz")).toBe("czzz");
+  });
+});
+
+describe("omitDuplicateStations", () => {
+  const snapshot = snapshotOf(base, sibling());
+
+  it("drops a sibling whose canonical station is also in the database", () => {
+    expect(omitDuplicateStations(snapshot, [{ id: "caaa" }, { id: "cbbb" }, { id: "czzz" }])).toEqual([
+      { id: "caaa" },
+      { id: "czzz" },
+    ]);
+  });
+
+  it("keeps a sibling whose canonical station is gone from the database", () => {
+    expect(omitDuplicateStations(snapshot, [{ id: "cbbb" }])).toEqual([{ id: "cbbb" }]);
   });
 });

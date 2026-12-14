@@ -1,13 +1,16 @@
-import { buildStationCompletenessScore } from "@/features/charging/data-quality";
+import { buildStationQuality } from "@/features/charging/data-quality";
 import { toFallbackStationDetail, type FallbackStationRecord } from "@/features/charging/fallback-stations";
+
+type Snapshot = { generatedAt: string; stations: FallbackStationRecord[] };
 
 const canonicalMaps = new WeakMap<FallbackStationRecord[], Map<string, string>>();
 
 const sortedUnique = (values: unknown) =>
   Array.isArray(values) ? [...new Set(values.map((value) => String(value).trim()))].sort() : [];
 
-const buildVisibleContentKey = (record: FallbackStationRecord) => {
+const buildVisibleContentKey = (record: FallbackStationRecord, asOf: Date) => {
   const { pool, resolvedPaymentMethods, resolvedAuthMethods } = record.rawPayload ?? {};
+  const { completeness, freshness } = buildStationQuality(toFallbackStationDetail(record, asOf), { asOf });
 
   return JSON.stringify([
     record.name?.trim() || record.externalCode?.trim(),
@@ -19,21 +22,23 @@ const buildVisibleContentKey = (record: FallbackStationRecord) => {
     record.latitude,
     record.longitude,
     record.connectors
-      .map(({ connectorType, powerKw, cableAttached }) => JSON.stringify([connectorType, powerKw, cableAttached]))
+      .map(({ connectorType, powerKw }) => JSON.stringify([connectorType, powerKw]))
       .sort(),
     pool?.accessibility,
     pool?.operating_hours,
     pool?.closing_hours,
     sortedUnique(resolvedPaymentMethods),
     sortedUnique(resolvedAuthMethods),
-    buildStationCompletenessScore(toFallbackStationDetail(record, new Date(0))).missingFields,
+    completeness.missingFields,
+    freshness.bucket,
   ]);
 };
 
-const buildCanonicalMap = (records: FallbackStationRecord[]) => {
+const buildCanonicalMap = ({ generatedAt, stations }: Snapshot) => {
+  const asOf = new Date(generatedAt);
   const representatives = new Map<string, string>();
-  const keyed = records.flatMap((record) =>
-    record.dbId && record.rawPayload ? [{ dbId: record.dbId, key: buildVisibleContentKey(record) }] : [],
+  const keyed = stations.flatMap((record) =>
+    record.dbId && record.rawPayload ? [{ dbId: record.dbId, key: buildVisibleContentKey(record, asOf) }] : [],
   );
 
   for (const { dbId, key } of keyed) {
@@ -44,12 +49,21 @@ const buildCanonicalMap = (records: FallbackStationRecord[]) => {
   return new Map(keyed.map(({ dbId, key }) => [dbId, representatives.get(key) ?? dbId]));
 };
 
-export const resolveCanonicalStationId = (records: FallbackStationRecord[], dbId: string) => {
-  let canonicalMap = canonicalMaps.get(records);
+export const resolveCanonicalStationId = (snapshot: Snapshot, dbId: string) => {
+  let canonicalMap = canonicalMaps.get(snapshot.stations);
   if (!canonicalMap) {
-    canonicalMap = buildCanonicalMap(records);
-    canonicalMaps.set(records, canonicalMap);
+    canonicalMap = buildCanonicalMap(snapshot);
+    canonicalMaps.set(snapshot.stations, canonicalMap);
   }
 
   return canonicalMap.get(dbId) ?? dbId;
+};
+
+export const omitDuplicateStations = <T extends { id: string }>(snapshot: Snapshot, stations: T[]) => {
+  const databaseIds = new Set(stations.map(({ id }) => id));
+
+  return stations.filter(({ id }) => {
+    const canonicalId = resolveCanonicalStationId(snapshot, id);
+    return canonicalId === id || !databaseIds.has(canonicalId);
+  });
 };
