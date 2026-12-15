@@ -111,6 +111,9 @@ describe("guard scopes", () => {
     expect(isScopePaused("normal", "all")).toBe(false);
     expect(isScopePaused("saving", "detail")).toBe(true);
     expect(isScopePaused("saving", "all")).toBe(false);
+    expect(isScopePaused("normal", "filtered")).toBe(false);
+    expect(isScopePaused("saving", "filtered")).toBe(true);
+    expect(isScopePaused("frozen", "filtered")).toBe(true);
     expect(isScopePaused("frozen", "detail")).toBe(true);
     expect(isScopePaused("frozen", "all")).toBe(true);
   });
@@ -119,6 +122,7 @@ describe("guard scopes", () => {
     vi.stubEnv("GLOBAL_CONFIG", "https://example.test/x?token=t");
     getMock.mockResolvedValue({ level: "saving" });
     await expect(throwIfBudgetPaused("detail")).rejects.toBeInstanceOf(DatabaseBudgetPausedError);
+    await expect(throwIfBudgetPaused("filtered")).rejects.toBeInstanceOf(DatabaseBudgetPausedError);
     await expect(throwIfBudgetPaused("all")).resolves.toBeUndefined();
   });
 });
