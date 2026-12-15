@@ -10,6 +10,9 @@ import { REGIONAL_CITIES } from "@/lib/config/regional-cities";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
 const MAX_PAGE = 500;
+const MAX_FILTER_TEXT_LENGTH = 40;
+const MAX_OPERATOR_FILTER_LENGTH = 150;
+const MIN_POWER_BUCKETS_KW = [7, 11, 22, 50, 100, 150, 250];
 const KM_PER_LATITUDE_DEGREE = 111;
 
 export type StationSearchParams = {
@@ -79,9 +82,19 @@ const formatConnectorTitle = (
   return `${label} connector${currentTypeText}${powerText}`;
 };
 
-const parsePositiveNumber = (value: string | undefined) => {
+export const cleanFilterText = (
+  value: string | null | undefined,
+  maxLength = MAX_FILTER_TEXT_LENGTH,
+) => Array.from(cleanText(value) ?? "").slice(0, maxLength).join("").trim() || undefined;
+
+export const parseMinPowerKw = (value: string | undefined) => {
   const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+
+  if (!Number.isFinite(parsed)) {
+    return undefined;
+  }
+
+  return MIN_POWER_BUCKETS_KW.filter((bucket) => bucket <= parsed).pop();
 };
 
 const parsePage = (value: string | undefined) => {
@@ -97,11 +110,11 @@ const parsePage = (value: string | undefined) => {
 export const parseStationSearchParams = (
   params: StationSearchParams,
 ): StationSearchFilters => ({
-  q: cleanText(params.q),
-  connector: cleanText(params.connector),
-  minPowerKw: parsePositiveNumber(params.minPowerKw),
-  operator: cleanText(params.operator),
-  location: cleanText(params.location),
+  q: cleanFilterText(params.q),
+  connector: cleanFilterText(params.connector),
+  minPowerKw: parseMinPowerKw(params.minPowerKw),
+  operator: cleanFilterText(params.operator, MAX_OPERATOR_FILTER_LENGTH),
+  location: cleanFilterText(params.location),
   page: parsePage(params.page),
 });
 

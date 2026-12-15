@@ -6,6 +6,8 @@ import {
   buildStationSearchHref,
   buildStationFreshnessRunWhere,
   buildStationWhere,
+  cleanFilterText,
+  parseMinPowerKw,
   parseStationSearchParams,
 } from "@/features/charging/station-search";
 
@@ -349,5 +351,61 @@ describe("buildStationWhere with a full province name", () => {
     );
 
     expect(where).toEqual({ AND: [{ province: { equals: "opolskie", mode: "insensitive" } }] });
+  });
+});
+
+describe("cleanFilterText", () => {
+  it("truncates to 40 characters and trims the result", () => {
+    expect(cleanFilterText("a".repeat(100))).toBe("a".repeat(40));
+    expect(cleanFilterText(`${"a".repeat(39)} bcd`)).toBe("a".repeat(39));
+  });
+
+  it("returns undefined for blank or missing values", () => {
+    expect(cleanFilterText("   ")).toBeUndefined();
+  });
+
+  it("never splits a surrogate pair and honours a custom limit", () => {
+    expect(cleanFilterText(`${"a".repeat(39)}😀😀`)).toBe(`${"a".repeat(39)}😀`);
+    expect(cleanFilterText("abcdef", 3)).toBe("abc");
+    expect(cleanFilterText(undefined)).toBeUndefined();
+  });
+});
+
+describe("parseMinPowerKw", () => {
+  it("rounds down to the nearest offered power bucket", () => {
+    expect(parseMinPowerKw("22")).toBe(22);
+    expect(parseMinPowerKw("21")).toBe(11);
+    expect(parseMinPowerKw("49.9")).toBe(22);
+    expect(parseMinPowerKw("120")).toBe(100);
+    expect(parseMinPowerKw("9999")).toBe(250);
+  });
+
+  it("omits values below the smallest bucket and non-numeric input", () => {
+    expect(parseMinPowerKw("11")).toBe(11);
+    expect(parseMinPowerKw("6")).toBeUndefined();
+    expect(parseMinPowerKw("-5")).toBeUndefined();
+    expect(parseMinPowerKw("abc")).toBeUndefined();
+    expect(parseMinPowerKw("Infinity")).toBeUndefined();
+    expect(parseMinPowerKw(undefined)).toBeUndefined();
+  });
+});
+
+describe("parseStationSearchParams limits", () => {
+  it("caps free-text filters at 40 characters and operator at 150", () => {
+    const long = "x".repeat(200);
+    const filters = parseStationSearchParams({
+      q: long,
+      connector: long,
+      operator: long,
+      location: long,
+    });
+
+    expect([filters.q, filters.connector, filters.location]).toEqual(
+      Array(3).fill("x".repeat(40)),
+    );
+    expect(filters.operator).toBe("x".repeat(150));
+    expect(
+      parseStationSearchParams({ operator: "y".repeat(136) }).operator,
+    ).toBe("y".repeat(136));
   });
 });

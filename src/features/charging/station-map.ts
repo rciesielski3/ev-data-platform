@@ -8,7 +8,11 @@ import {
   classifyGroupPower,
   type StationPowerClass,
 } from "@/features/charging/station-map-power";
-import { formatStationOperatorLabel } from "@/features/charging/station-search";
+import {
+  cleanFilterText,
+  formatStationOperatorLabel,
+  parseMinPowerKw,
+} from "@/features/charging/station-search";
 
 export type StationMapParams = {
   province?: string;
@@ -59,16 +63,6 @@ export type StationMapGroup = {
 
 const UNKNOWN = "Unknown";
 
-const cleanText = (value: string | undefined) => {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
-};
-
-const parsePositiveNumber = (value: string | undefined) => {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
-};
-
 const displayValue = (value: string | null | undefined) =>
   value?.trim() || UNKNOWN;
 
@@ -117,9 +111,9 @@ const pushUnique = (values: string[], value: string) => {
 export const parseStationMapFilters = (
   params: StationMapParams,
 ): StationMapFilters => ({
-  province: cleanText(params.province),
-  connector: cleanText(params.connector),
-  minPowerKw: parsePositiveNumber(params.minPowerKw),
+  province: cleanFilterText(params.province),
+  connector: cleanFilterText(params.connector),
+  minPowerKw: parseMinPowerKw(params.minPowerKw),
 });
 
 export const buildStationMapWhere = (

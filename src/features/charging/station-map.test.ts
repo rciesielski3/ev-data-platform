@@ -22,6 +22,15 @@ describe("parseStationMapFilters", () => {
       connector: "CCS2",
     });
   });
+
+  it("limits text filters to 40 characters and buckets minimum power", () => {
+    expect(
+      parseStationMapFilters({
+        province: "p".repeat(100),
+        minPowerKw: "180",
+      }),
+    ).toEqual({ province: "p".repeat(40), minPowerKw: 150 });
+  });
 });
 
 describe("buildStationMapWhere", () => {
