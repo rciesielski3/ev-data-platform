@@ -12,6 +12,7 @@ import FilterField from "@/components/ui/FilterField";
 import Notice from "@/components/ui/Notice";
 import PageHeader from "@/components/ui/PageHeader";
 import { buildStationQuality } from "@/features/charging/data-quality";
+import { budgetScopeFor, isHeavyStationsRequest } from "@/features/charging/budget-scope";
 import { buildFallbackStationsData } from "@/features/charging/fallback-stations";
 import { geocodeStationLocation } from "@/features/charging/geocoding";
 import {
@@ -174,7 +175,7 @@ const getCachedStationsData = (filters: ReturnType<typeof parseStationSearchPara
 
 const getStationsData = async (filters: ReturnType<typeof parseStationSearchParams>) => {
   try {
-    await throwIfBudgetPaused("all");
+    await throwIfBudgetPaused(budgetScopeFor(isHeavyStationsRequest(filters)));
     return await getCachedStationsData(filters);
   } catch (error) {
     if (!isDatabaseUnavailableError(error)) throw error;

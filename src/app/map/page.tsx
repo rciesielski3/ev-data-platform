@@ -16,6 +16,7 @@ import {
   parseStationMapFilters,
   type StationMapParams,
 } from "@/features/charging/station-map";
+import { budgetScopeFor, isHeavyMapRequest } from "@/features/charging/budget-scope";
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { prisma } from "@/lib/db/prisma";
 import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
@@ -111,7 +112,7 @@ const getMapData = unstable_cache(
 );
 
 const loadMapData = async (filters: ReturnType<typeof parseStationMapFilters>) => {
-  await throwIfBudgetPaused("all");
+  await throwIfBudgetPaused(budgetScopeFor(isHeavyMapRequest(filters)));
   return getMapData(filters);
 };
 

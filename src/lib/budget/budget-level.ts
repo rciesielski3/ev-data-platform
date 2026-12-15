@@ -3,7 +3,7 @@ import { get } from "@vercel/global-config";
 import { DatabaseBudgetPausedError } from "./database-budget-paused-error";
 
 export type BudgetLevel = "normal" | "saving" | "frozen";
-export type BudgetScope = "detail" | "all";
+export type BudgetScope = "detail" | "filtered" | "all";
 
 export const SAVING_THRESHOLD = 0.85;
 export const FROZEN_THRESHOLD = 0.95;
@@ -60,7 +60,7 @@ export const getBudgetLevel = (): Promise<BudgetLevel> => {
 };
 
 export const isScopePaused = (level: BudgetLevel, scope: BudgetScope): boolean =>
-  level === "frozen" || (level === "saving" && scope === "detail");
+  level === "frozen" || (level === "saving" && (scope === "detail" || scope === "filtered"));
 
 export const throwIfBudgetPaused = async (scope: BudgetScope): Promise<void> => {
   if (isScopePaused(await getBudgetLevel(), scope)) throw new DatabaseBudgetPausedError();
