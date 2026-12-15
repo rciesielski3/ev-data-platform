@@ -6,7 +6,9 @@ import {
   buildStationSearchHref,
   buildStationFreshnessRunWhere,
   buildStationWhere,
+  cleanConnectorFilter,
   cleanFilterText,
+  cleanProvinceFilter,
   parseMinPowerKw,
   parseStationSearchParams,
 } from "@/features/charging/station-search";
@@ -400,12 +402,37 @@ describe("parseStationSearchParams limits", () => {
       location: long,
     });
 
-    expect([filters.q, filters.connector, filters.location]).toEqual(
-      Array(3).fill("x".repeat(40)),
-    );
+    expect([filters.q, filters.location]).toEqual(Array(2).fill("x".repeat(40)));
+    expect(filters.connector).toBeUndefined();
     expect(filters.operator).toBe("x".repeat(150));
     expect(
       parseStationSearchParams({ operator: "y".repeat(136) }).operator,
     ).toBe("y".repeat(136));
+  });
+});
+
+describe("array and allowlist handling", () => {
+  it("uses the first value when a parameter is repeated", () => {
+    const filters = parseStationSearchParams({
+      q: ["first", "second"],
+      minPowerKw: ["50", "150"],
+      page: ["3", "4"],
+    });
+
+    expect(filters).toMatchObject({ q: "first", minPowerKw: 50, page: 3 });
+    expect(cleanFilterText([] as string[])).toBeUndefined();
+  });
+
+  it("accepts only known connector types, ignoring case", () => {
+    expect(cleanConnectorFilter(" CCS2 ")).toBe("CCS2");
+    expect(cleanConnectorFilter("chademo")).toBe("chademo");
+    expect(cleanConnectorFilter("constructor")).toBeUndefined();
+    expect(cleanConnectorFilter("'; drop table")).toBeUndefined();
+  });
+
+  it("accepts only the 16 voivodeships as province", () => {
+    expect(cleanProvinceFilter("Mazowieckie")).toBe("Mazowieckie");
+    expect(cleanProvinceFilter("opolskie")).toBe("opolskie");
+    expect(cleanProvinceFilter("atlantis")).toBeUndefined();
   });
 });

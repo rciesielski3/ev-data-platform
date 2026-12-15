@@ -9,15 +9,16 @@ import {
   type StationPowerClass,
 } from "@/features/charging/station-map-power";
 import {
-  cleanFilterText,
+  cleanConnectorFilter,
+  cleanProvinceFilter,
   formatStationOperatorLabel,
   parseMinPowerKw,
 } from "@/features/charging/station-search";
 
 export type StationMapParams = {
-  province?: string;
-  connector?: string;
-  minPowerKw?: string;
+  province?: string | string[];
+  connector?: string | string[];
+  minPowerKw?: string | string[];
 };
 
 export type StationMapFilters = {
@@ -111,8 +112,8 @@ const pushUnique = (values: string[], value: string) => {
 export const parseStationMapFilters = (
   params: StationMapParams,
 ): StationMapFilters => ({
-  province: cleanFilterText(params.province),
-  connector: cleanFilterText(params.connector),
+  province: cleanProvinceFilter(params.province),
+  connector: cleanConnectorFilter(params.connector),
   minPowerKw: parseMinPowerKw(params.minPowerKw),
 });
 

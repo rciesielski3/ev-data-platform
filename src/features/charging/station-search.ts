@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import {
+  CONNECTOR_KNOWLEDGE,
   formatConnectorLabel,
   formatPowerKw,
   getConnectorCurrentType,
@@ -9,6 +10,8 @@ import {
 import { REGIONAL_CITIES } from "@/lib/config/regional-cities";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
+type RawParam = string | string[] | null | undefined;
+
 const MAX_PAGE = 500;
 const MAX_FILTER_TEXT_LENGTH = 40;
 const MAX_OPERATOR_FILTER_LENGTH = 150;
@@ -16,12 +19,12 @@ const MIN_POWER_BUCKETS_KW = [7, 11, 22, 50, 100, 150, 250];
 const KM_PER_LATITUDE_DEGREE = 111;
 
 export type StationSearchParams = {
-  q?: string;
-  connector?: string;
-  minPowerKw?: string;
-  operator?: string;
-  location?: string;
-  page?: string;
+  q?: RawParam;
+  connector?: RawParam;
+  minPowerKw?: RawParam;
+  operator?: RawParam;
+  location?: RawParam;
+  page?: RawParam;
 };
 
 export type StationSearchFilters = {
@@ -82,13 +85,31 @@ const formatConnectorTitle = (
   return `${label} connector${currentTypeText}${powerText}`;
 };
 
-export const cleanFilterText = (
-  value: string | null | undefined,
-  maxLength = MAX_FILTER_TEXT_LENGTH,
-) => Array.from(cleanText(value) ?? "").slice(0, maxLength).join("").trim() || undefined;
+const firstParam = (value: RawParam) => (Array.isArray(value) ? value[0] : value);
 
-export const parseMinPowerKw = (value: string | undefined) => {
-  const parsed = Number(value);
+export const cleanFilterText = (
+  value: RawParam,
+  maxLength = MAX_FILTER_TEXT_LENGTH,
+) =>
+  Array.from(cleanText(firstParam(value)) ?? "")
+    .slice(0, maxLength)
+    .join("")
+    .trim() || undefined;
+
+export const cleanConnectorFilter = (value: RawParam) => {
+  const text = cleanFilterText(value);
+
+  return text && Object.hasOwn(CONNECTOR_KNOWLEDGE, text.toLowerCase()) ? text : undefined;
+};
+
+export const cleanProvinceFilter = (value: RawParam) => {
+  const text = cleanFilterText(value);
+
+  return text && findExactProvince(text) ? text : undefined;
+};
+
+export const parseMinPowerKw = (value: RawParam) => {
+  const parsed = Number(firstParam(value));
 
   if (!Number.isFinite(parsed)) {
     return undefined;
@@ -97,8 +118,8 @@ export const parseMinPowerKw = (value: string | undefined) => {
   return MIN_POWER_BUCKETS_KW.filter((bucket) => bucket <= parsed).pop();
 };
 
-const parsePage = (value: string | undefined) => {
-  const parsed = Number(value);
+const parsePage = (value: RawParam) => {
+  const parsed = Number(firstParam(value));
 
   if (!Number.isInteger(parsed) || parsed < 1) {
     return 1;
@@ -111,7 +132,7 @@ export const parseStationSearchParams = (
   params: StationSearchParams,
 ): StationSearchFilters => ({
   q: cleanFilterText(params.q),
-  connector: cleanFilterText(params.connector),
+  connector: cleanConnectorFilter(params.connector),
   minPowerKw: parseMinPowerKw(params.minPowerKw),
   operator: cleanFilterText(params.operator, MAX_OPERATOR_FILTER_LENGTH),
   location: cleanFilterText(params.location),
