@@ -101,7 +101,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { stations, vehicles } = await loadSitemapRecords();
 
-  const stationEntries: MetadataRoute.Sitemap = omitDuplicateStations(await loadFallbackStations(), stations).map((station) => ({
+  const snapshot = await loadFallbackStations().catch(() => null);
+  const canonicalStations = snapshot ? omitDuplicateStations(snapshot, stations) : stations;
+  const stationEntries: MetadataRoute.Sitemap = canonicalStations.map((station) => ({
     url: `${SITE_URL}/stations/${station.id}`,
     lastModified: station.updatedAt,
     changeFrequency: "weekly",

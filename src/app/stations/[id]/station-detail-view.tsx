@@ -80,12 +80,8 @@ export const generateStationDetailMetadata = async (
     maxPowerKw: getMaxPlausiblePowerKw(station.connectors),
   });
 
-  const canonicalId = fromSnapshot
-    ? id
-    : resolveCanonicalStationId(await loadFallbackStations(), id);
-
   const { alternates, ...metadata } = generatePageMetadata({
-    path: `/stations/${canonicalId}`,
+    path: `/stations/${fromSnapshot ? id : resolveCanonicalStationId(await loadFallbackStations(), id)}`,
     title: buildStationMetaTitle(
       summaryParts,
       pickReadableStationName([station.name]),

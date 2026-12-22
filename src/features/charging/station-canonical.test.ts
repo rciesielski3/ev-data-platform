@@ -84,9 +84,12 @@ describe("resolveCanonicalStationId", () => {
     ["payment methods", { rawPayload: { ...base.rawPayload, resolvedPaymentMethods: ["Karta"] } }],
     ["authentication", { rawPayload: { ...base.rawPayload, resolvedAuthMethods: ["SMS"] } }],
     ["completeness", { acceptedPaymentMethods: [], authenticationTypes: [] }],
-    ["freshness status", { sourceUpdatedAt: "2025-10-01T00:00:00.000Z" }],
   ])("keeps stations that differ in %s apart", (_field, changes) => {
     expect(canonicalOfBase(sibling(changes))).toBe("cbbb");
+  });
+
+  it("groups stations that differ only in source dates, which the page computes at request time", () => {
+    expect(canonicalOfBase(sibling({ sourceUpdatedAt: "2025-10-01T00:00:00.000Z" }))).toBe("caaa");
   });
 
   it("ignores the cable flag, which the page does not render", () => {

@@ -1,7 +1,8 @@
 import { buildStationQuality } from "@/features/charging/data-quality";
 import { toFallbackStationDetail, type FallbackStationRecord } from "@/features/charging/fallback-stations";
+import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 
-type Snapshot = { generatedAt: string; stations: FallbackStationRecord[] };
+type Snapshot = Awaited<ReturnType<typeof loadFallbackStations>>;
 
 const canonicalMaps = new WeakMap<FallbackStationRecord[], Map<string, string>>();
 
@@ -10,7 +11,7 @@ const sortedUnique = (values: unknown) =>
 
 const buildVisibleContentKey = (record: FallbackStationRecord, asOf: Date) => {
   const { pool, resolvedPaymentMethods, resolvedAuthMethods } = record.rawPayload ?? {};
-  const { completeness, freshness } = buildStationQuality(toFallbackStationDetail(record, asOf), { asOf });
+  const { completeness } = buildStationQuality(toFallbackStationDetail(record, asOf), { asOf });
 
   return JSON.stringify([
     record.name?.trim() || record.externalCode?.trim(),
@@ -30,7 +31,6 @@ const buildVisibleContentKey = (record: FallbackStationRecord, asOf: Date) => {
     sortedUnique(resolvedPaymentMethods),
     sortedUnique(resolvedAuthMethods),
     completeness.missingFields,
-    freshness.bucket,
   ]);
 };
 
