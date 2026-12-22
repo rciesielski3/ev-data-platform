@@ -1,19 +1,21 @@
 import type { BudgetScope } from "@/lib/budget/budget-level";
 
+import { findExactProvince, type StationSearchFilters } from "./station-search";
 import type { StationMapFilters } from "./station-map";
-import type { StationSearchFilters } from "./station-search";
 
-export const isHeavyStationsRequest = (filters: StationSearchFilters): boolean =>
+export const isFilteredStationsView = (filters: StationSearchFilters): boolean =>
   Boolean(
     filters.q ||
-      filters.location ||
-      filters.operator ||
       filters.connector ||
       filters.minPowerKw ||
-      filters.page > 1,
-  );
+      filters.operator ||
+      filters.location,
+  ) || filters.page > 1;
 
-export const isHeavyMapRequest = (filters: StationMapFilters): boolean =>
-  Boolean(filters.province || filters.connector || filters.minPowerKw);
+export const stationsBudgetScope = (filters: StationSearchFilters): BudgetScope => {
+  const snapshotCanAnswer = !filters.location || Boolean(findExactProvince(filters.location));
+  return isFilteredStationsView(filters) && snapshotCanAnswer ? "filtered" : "all";
+};
 
-export const budgetScopeFor = (heavy: boolean): BudgetScope => (heavy ? "filtered" : "all");
+export const mapBudgetScope = (filters: StationMapFilters): BudgetScope =>
+  filters.province || filters.connector || filters.minPowerKw ? "filtered" : "all";

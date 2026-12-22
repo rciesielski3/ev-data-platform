@@ -1,40 +1,38 @@
 import { describe, expect, it } from "vitest";
 
-import { budgetScopeFor, isHeavyMapRequest, isHeavyStationsRequest } from "./budget-scope";
+import { mapBudgetScope, stationsBudgetScope } from "./budget-scope";
 
-describe("isHeavyStationsRequest", () => {
-  it("treats the unfiltered first page as light", () => {
-    expect(isHeavyStationsRequest({ page: 1 })).toBe(false);
+describe("stationsBudgetScope", () => {
+  it("keeps the unfiltered first page live", () => {
+    expect(stationsBudgetScope({ page: 1 })).toBe("all");
   });
 
   it.each([
     { q: "tesla" },
-    { location: "Warszawa" },
     { operator: "orlen" },
     { connector: "CCS" },
     { minPowerKw: 50 },
     { page: 2 },
-  ])("treats %o as heavy", (override) => {
-    expect(isHeavyStationsRequest({ page: 1, ...override })).toBe(true);
+    { location: "mazowieckie" },
+  ])("serves %o from the snapshot", (override) => {
+    expect(stationsBudgetScope({ page: 1, ...override })).toBe("filtered");
+  });
+
+  it("keeps free-text location live because the snapshot cannot match it like the database", () => {
+    expect(stationsBudgetScope({ page: 1, location: "00-001" })).toBe("all");
+    expect(stationsBudgetScope({ page: 2, q: "tesla", location: "Gmina Test" })).toBe("all");
   });
 });
 
-describe("isHeavyMapRequest", () => {
-  it("treats the unfiltered map as light", () => {
-    expect(isHeavyMapRequest({})).toBe(false);
+describe("mapBudgetScope", () => {
+  it("keeps the unfiltered map live", () => {
+    expect(mapBudgetScope({})).toBe("all");
   });
 
   it.each([{ province: "Mazowieckie" }, { connector: "CCS" }, { minPowerKw: 22 }])(
-    "treats %o as heavy",
+    "serves %o from the snapshot",
     (filters) => {
-      expect(isHeavyMapRequest(filters)).toBe(true);
+      expect(mapBudgetScope(filters)).toBe("filtered");
     },
   );
-});
-
-describe("budgetScopeFor", () => {
-  it("maps heavy requests to the filtered scope", () => {
-    expect(budgetScopeFor(true)).toBe("filtered");
-    expect(budgetScopeFor(false)).toBe("all");
-  });
 });

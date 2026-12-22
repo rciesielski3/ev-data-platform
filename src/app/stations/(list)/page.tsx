@@ -12,7 +12,7 @@ import FilterField from "@/components/ui/FilterField";
 import Notice from "@/components/ui/Notice";
 import PageHeader from "@/components/ui/PageHeader";
 import { buildStationQuality } from "@/features/charging/data-quality";
-import { budgetScopeFor, isHeavyStationsRequest } from "@/features/charging/budget-scope";
+import { isFilteredStationsView, stationsBudgetScope } from "@/features/charging/budget-scope";
 import { buildFallbackStationsData } from "@/features/charging/fallback-stations";
 import { geocodeStationLocation } from "@/features/charging/geocoding";
 import {
@@ -33,6 +33,7 @@ import {
 } from "@/features/charging/station-quality-badge";
 import { REGIONAL_CITIES } from "@/lib/config/regional-cities";
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
+import { DatabaseBudgetPausedError } from "@/lib/budget/database-budget-paused-error";
 import { prisma } from "@/lib/db/prisma";
 import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
 import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
@@ -43,17 +44,6 @@ import { ArrowRightIcon, MapPin, Zap } from "lucide-react";
 
 export const revalidate = 3600;
 
-const isFilteredView = (
-  filters: ReturnType<typeof parseStationSearchParams>,
-): boolean =>
-  Boolean(
-    filters.q ||
-      filters.connector ||
-      filters.minPowerKw ||
-      filters.operator ||
-      filters.location,
-  ) || filters.page > 1;
-
 export const generateMetadata = async ({
   searchParams,
 }: {
@@ -62,7 +52,7 @@ export const generateMetadata = async ({
   const t = await getTranslations("stations");
   const filters = parseStationSearchParams(await searchParams);
 
-  if (isFilteredView(filters)) {
+  if (isFilteredStationsView(filters)) {
     return {
       title: t("title") || "Stacje ładowania EV: szukaj według miasta i mocy | EVSource",
       description: t("description") || "Znajdź stacje ładowania EV w Polsce. Filtruj według miasta, operatora i mocy ładowania, a wyniki przeglądaj na czytelnej liście z danych EIPA/UDT.",
@@ -175,11 +165,15 @@ const getCachedStationsData = (filters: ReturnType<typeof parseStationSearchPara
 
 const getStationsData = async (filters: ReturnType<typeof parseStationSearchParams>) => {
   try {
-    await throwIfBudgetPaused(budgetScopeFor(isHeavyStationsRequest(filters)));
+    await throwIfBudgetPaused(stationsBudgetScope(filters));
     return await getCachedStationsData(filters);
   } catch (error) {
     if (!isDatabaseUnavailableError(error)) throw error;
-    console.warn("stations: database unavailable, serving snapshot");
+    console.warn(
+      error instanceof DatabaseBudgetPausedError
+        ? "stations: budget saving mode, serving snapshot"
+        : "stations: database unavailable, serving snapshot",
+    );
     const snapshot = await loadFallbackStations();
     return buildFallbackStationsData(snapshot.stations, filters, PAGE_SIZE, snapshot.generatedAt);
   }

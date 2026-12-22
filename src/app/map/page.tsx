@@ -16,8 +16,9 @@ import {
   parseStationMapFilters,
   type StationMapParams,
 } from "@/features/charging/station-map";
-import { budgetScopeFor, isHeavyMapRequest } from "@/features/charging/budget-scope";
+import { mapBudgetScope } from "@/features/charging/budget-scope";
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
+import { DatabaseBudgetPausedError } from "@/lib/budget/database-budget-paused-error";
 import { prisma } from "@/lib/db/prisma";
 import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
 import { buildFallbackMapData } from "@/features/charging/fallback-stations";
@@ -112,7 +113,7 @@ const getMapData = unstable_cache(
 );
 
 const loadMapData = async (filters: ReturnType<typeof parseStationMapFilters>) => {
-  await throwIfBudgetPaused(budgetScopeFor(isHeavyMapRequest(filters)));
+  await throwIfBudgetPaused(mapBudgetScope(filters));
   return getMapData(filters);
 };
 
@@ -147,7 +148,11 @@ const MapDataPanel = async ({ params }: { params: StationMapParams }) => {
   const filters = parseStationMapFilters(params);
   const data = await loadMapData(filters).catch(async (error: unknown) => {
     if (!isDatabaseUnavailableError(error)) throw error;
-    console.warn("map: database unavailable, serving snapshot");
+    console.warn(
+      error instanceof DatabaseBudgetPausedError
+        ? "map: budget saving mode, serving snapshot"
+        : "map: database unavailable, serving snapshot",
+    );
     const snapshot = await loadFallbackStations();
     return buildFallbackMapData(snapshot.stations, filters, MAP_STATION_LIMIT);
   });
