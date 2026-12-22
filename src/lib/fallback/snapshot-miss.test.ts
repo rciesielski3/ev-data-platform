@@ -21,4 +21,12 @@ describe("mayExistAfterSnapshot", () => {
     expect(mayExistAfterSnapshot("not-in-snapshot", generatedAt)).toBe(false);
     expect(mayExistAfterSnapshot("C" + cuidAt("2026-12-08T00:00:00.000Z").slice(1), generatedAt)).toBe(false);
   });
+
+  it("rejects ids whose embedded timestamp is more than a few minutes in the future", () => {
+    const now = Date.parse("2026-12-15T00:00:00.000Z");
+    expect(mayExistAfterSnapshot(cuidAt("2026-12-15T00:03:00.000Z"), generatedAt, now)).toBe(true);
+    expect(mayExistAfterSnapshot(cuidAt("2026-12-15T00:30:00.000Z"), generatedAt, now)).toBe(false);
+    expect(mayExistAfterSnapshot(cuidAt("2026-12-16T00:00:00.000Z"), generatedAt, now)).toBe(false);
+    expect(mayExistAfterSnapshot("czzzzzzzzzzzzzzzzzzzzzzzz", generatedAt, now)).toBe(false);
+  });
 });
