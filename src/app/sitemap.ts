@@ -8,6 +8,8 @@ import { REGIONAL_CITIES } from "@/lib/config/regional-cities";
 import { getAllBlogSlugs } from "@/lib/blog/posts";
 import { getOperatorPages } from "@/lib/db/cached-queries";
 import { getOperatorPageHref } from "@/features/charging/operator-pages";
+import { omitDuplicateStations } from "@/features/charging/station-canonical";
+import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
 
 export const revalidate = 86400;
 
@@ -99,7 +101,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { stations, vehicles } = await loadSitemapRecords();
 
-  const stationEntries: MetadataRoute.Sitemap = stations.map((station) => ({
+  const snapshot = await loadFallbackStations().catch(() => null);
+  const canonicalStations = snapshot ? omitDuplicateStations(snapshot, stations) : stations;
+  const stationEntries: MetadataRoute.Sitemap = canonicalStations.map((station) => ({
     url: `${SITE_URL}/stations/${station.id}`,
     lastModified: station.updatedAt,
     changeFrequency: "weekly",

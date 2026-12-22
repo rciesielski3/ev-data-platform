@@ -22,6 +22,17 @@ describe("parseStationMapFilters", () => {
       connector: "CCS2",
     });
   });
+
+  it("allowlists province and connector and buckets minimum power", () => {
+    expect(
+      parseStationMapFilters({
+        province: "mazowieckie",
+        connector: "c".repeat(100),
+        minPowerKw: "180",
+      }),
+    ).toEqual({ province: "mazowieckie", minPowerKw: 150 });
+    expect(parseStationMapFilters({ province: "p".repeat(100) }).province).toBeUndefined();
+  });
 });
 
 describe("buildStationMapWhere", () => {
