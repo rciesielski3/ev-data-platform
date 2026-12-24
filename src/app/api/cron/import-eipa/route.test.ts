@@ -64,6 +64,17 @@ describe("GET /api/cron/import-eipa", () => {
       expect(response.status).toBe(200);
     });
 
+    it("returns 401 in production when CRON_SECRET is not set", async () => {
+      vi.stubEnv("CRON_SECRET", "");
+
+      const response = await GET(
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        new Request("https://example.com/api/cron") as any,
+      );
+
+      expect(response.status).toBe(401);
+    });
+
     it("succeeds without auth in non-production when no CRON_SECRET is set", async () => {
       vi.stubEnv("CRON_SECRET", "");
       vi.stubEnv("NODE_ENV", "development");
@@ -203,7 +214,7 @@ describe("GET /api/cron/import-eipa", () => {
       const body = await response.json();
 
       expect(response.status).toBe(500);
-      expect(body.error).toBe("Network request failed");
+      expect(body.error).toBe("Import failed");
       expect(mockNotifyImportFailure).toHaveBeenCalledWith(
         "EIPA",
         "FAILED",
