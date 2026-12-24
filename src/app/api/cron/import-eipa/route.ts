@@ -23,6 +23,7 @@ export const GET = async (request: NextRequest) => {
 
     return NextResponse.json(result);
   } catch (error) {
+    console.error("[cron/import-eipa] Error:", error);
     await notifyImportFailure(
       "EIPA",
       "FAILED",

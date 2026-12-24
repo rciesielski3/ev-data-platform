@@ -23,6 +23,7 @@ export const GET = async (request: NextRequest) => {
 
     return NextResponse.json(result);
   } catch (error) {
+    console.error("[cron/import-openev] Error:", error);
     await notifyImportFailure(
       "OpenEV",
       "FAILED",

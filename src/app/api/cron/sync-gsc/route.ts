@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { syncGscData } from '@/server/jobs/sync-gsc';
-
 import { isCronAuthorized, unauthorizedResponse } from '@/lib/cron/authorize';
+import { syncGscData } from '@/server/jobs/sync-gsc';
 
 export const dynamic = 'force-dynamic';
 
