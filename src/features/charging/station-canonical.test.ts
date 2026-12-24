@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { FallbackStationRecord } from "@/features/charging/fallback-stations";
-import { omitDuplicateStations, resolveCanonicalStationId } from "@/features/charging/station-canonical";
+import { toCanonicalStations, resolveCanonicalStationId } from "@/features/charging/station-canonical";
 
 const pool = {
   accessibility: "Parking P1",
@@ -114,17 +114,36 @@ describe("resolveCanonicalStationId", () => {
   });
 });
 
-describe("omitDuplicateStations", () => {
+describe("toCanonicalStations", () => {
   const snapshot = snapshotOf(base, sibling());
+  const older = new Date("2026-01-01");
+  const newer = new Date("2026-02-01");
 
-  it("drops a sibling whose canonical station is also in the database", () => {
-    expect(omitDuplicateStations(snapshot, [{ id: "caaa" }, { id: "cbbb" }, { id: "czzz" }])).toEqual([
-      { id: "caaa" },
-      { id: "czzz" },
+  it("lists each group once under its canonical id with the latest update", () => {
+    const stations = [
+      { id: "cbbb", updatedAt: newer },
+      { id: "caaa", updatedAt: older },
+      { id: "czzz", updatedAt: older },
+    ];
+
+    expect(toCanonicalStations(snapshot, stations)).toEqual([
+      { id: "caaa", updatedAt: newer },
+      { id: "czzz", updatedAt: older },
     ]);
   });
 
-  it("keeps a sibling whose canonical station is gone from the database", () => {
-    expect(omitDuplicateStations(snapshot, [{ id: "cbbb" }])).toEqual([{ id: "cbbb" }]);
+  it("gives the same result whatever the order of the rows", () => {
+    const rows = [
+      { id: "caaa", updatedAt: older },
+      { id: "cbbb", updatedAt: newer },
+    ];
+
+    expect(toCanonicalStations(snapshot, rows)).toEqual(toCanonicalStations(snapshot, [...rows].reverse()));
+  });
+
+  it("lists the canonical id even when only a sibling is in the database", () => {
+    expect(toCanonicalStations(snapshot, [{ id: "cbbb", updatedAt: older }])).toEqual([
+      { id: "caaa", updatedAt: older },
+    ]);
   });
 });
