@@ -1,21 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { syncGscData } from '@/server/jobs/sync-gsc';
 
+import { isCronAuthorized, unauthorizedResponse } from '@/lib/cron/authorize';
+
 export const dynamic = 'force-dynamic';
 
-const isAuthorized = (request: NextRequest) => {
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (!cronSecret) {
-    return process.env.NODE_ENV !== 'production';
-  }
-
-  return request.headers.get('authorization') === `Bearer ${cronSecret}`;
-};
-
 const handleSync = async (req: NextRequest) => {
-  if (!isAuthorized(req)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!isCronAuthorized(req)) {
+    return unauthorizedResponse();
   }
 
   try {
@@ -34,7 +26,7 @@ const handleSync = async (req: NextRequest) => {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error',
+        error: 'Sync failed',
         timestamp: new Date().toISOString(),
       },
       { status: 500 }

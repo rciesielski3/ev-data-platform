@@ -1,21 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { runOpenEvImport } from "@/lib/sources/openev/importer";
+import { isCronAuthorized, unauthorizedResponse } from "@/lib/cron/authorize";
 import { notifyImportFailure } from "@/lib/slack/notify";
 
-const isAuthorized = (request: NextRequest) => {
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (!cronSecret) {
-    return process.env.NODE_ENV !== "production";
-  }
-
-  return request.headers.get("authorization") === `Bearer ${cronSecret}`;
-};
-
 export const GET = async (request: NextRequest) => {
-  if (!isAuthorized(request)) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isCronAuthorized(request)) {
+    return unauthorizedResponse();
   }
 
   try {
@@ -40,7 +31,7 @@ export const GET = async (request: NextRequest) => {
 
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : "Import failed",
+        error: "Import failed",
       },
       { status: 500 },
     );
