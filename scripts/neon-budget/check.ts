@@ -1,5 +1,6 @@
+import { buildLevelEmail, parseLevel, shouldNotifyLevelChange, type LevelEmail } from "./alert";
 import { isPeriodOver, parseStoreId } from "./helpers";
-import { LIMIT_CU_HOURS, levelFromUsage } from "./level";
+import { LIMIT_CU_HOURS, levelFromUsage, type BudgetLevel } from "./level";
 
 const NEON_API = "https://console.neon.tech/api/v2";
 const VERCEL_API = "https://api.vercel.com/v1/global-config";
@@ -67,6 +68,43 @@ const writeLevel = async (value: Record<string, unknown>): Promise<void> => {
   }
 };
 
+const readPreviousLevel = async (): Promise<BudgetLevel | null> => {
+  const storeId = parseStoreId(requireEnv("GLOBAL_CONFIG_ID"));
+  const teamId = process.env.VERCEL_TEAM_ID;
+  const query = teamId ? `?teamId=${encodeURIComponent(teamId)}` : "";
+  const response = await fetch(`${VERCEL_API}/${storeId}/item/${ITEM_KEY}${query}`, {
+    headers: { Authorization: `Bearer ${requireEnv("VERCEL_API_TOKEN")}` },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Previous level request failed with HTTP ${response.status}`);
+  const body = (await response.json()) as { value?: { level?: unknown } };
+  const level = parseLevel(body.value?.level);
+  if (!level) throw new Error("Stored neon-budget item has no readable level");
+  return level;
+};
+
+const sendLevelEmail = async ({ subject, text }: LevelEmail): Promise<boolean> => {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.ALERT_EMAIL_FROM;
+  const to = process.env.ALERT_EMAIL_TO;
+  if (!apiKey || !from || !to) {
+    console.error("Level email not sent: RESEND_API_KEY, ALERT_EMAIL_FROM or ALERT_EMAIL_TO is not set.");
+    return false;
+  }
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to, subject, text }),
+    });
+    if (!response.ok) console.error(`Level email failed with HTTP ${response.status}.`);
+    return response.ok;
+  } catch (error) {
+    console.error(`Level email failed: ${error instanceof Error ? error.message : String(error)}`);
+    return false;
+  }
+};
+
 const main = async (): Promise<void> => {
   const dryRun = process.env.DRY_RUN === "1";
   const consumption = await fetchConsumption();
@@ -84,12 +122,25 @@ const main = async (): Promise<void> => {
   console.log(`Level: ${payload.level} (${cuHours} of ${LIMIT_CU_HOURS} CU-h)`);
   console.log(`Payload: ${JSON.stringify({ key: ITEM_KEY, value: payload })}`);
 
+  let previous: BudgetLevel | null = null;
+  let previousKnown = true;
+  try {
+    previous = await readPreviousLevel();
+  } catch (error) {
+    previousKnown = false;
+    console.warn(`Previous level unknown, no email will be sent: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  const notify = previousKnown && shouldNotifyLevelChange(previous, payload.level);
+
   if (dryRun) {
-    console.log("DRY_RUN=1: nothing written.");
+    console.log(`DRY_RUN=1: nothing written. Previous level: ${previous ?? "unknown"}, email ${notify ? "would be sent" : "not needed"}.`);
     return;
   }
   await writeLevel(payload);
   console.log("Global Config updated.");
+  if (notify && !(await sendLevelEmail(buildLevelEmail(previous, payload.level, cuHours, LIMIT_CU_HOURS)))) {
+    process.exitCode = 1;
+  }
 };
 
 main().catch((error: unknown) => {
