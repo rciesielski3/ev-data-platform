@@ -59,11 +59,14 @@ export const resolveCanonicalStationId = (snapshot: Snapshot, dbId: string) => {
   return canonicalMap.get(dbId) ?? dbId;
 };
 
-export const omitDuplicateStations = <T extends { id: string }>(snapshot: Snapshot, stations: T[]) => {
-  const databaseIds = new Set(stations.map(({ id }) => id));
+export const toCanonicalStations = (snapshot: Snapshot, stations: { id: string; updatedAt: Date }[]) => {
+  const byCanonicalId = new Map<string, { id: string; updatedAt: Date }>();
 
-  return stations.filter(({ id }) => {
+  for (const { id, updatedAt } of stations) {
     const canonicalId = resolveCanonicalStationId(snapshot, id);
-    return canonicalId === id || !databaseIds.has(canonicalId);
-  });
+    const current = byCanonicalId.get(canonicalId);
+    if (!current || updatedAt > current.updatedAt) byCanonicalId.set(canonicalId, { id: canonicalId, updatedAt });
+  }
+
+  return [...byCanonicalId.values()];
 };
