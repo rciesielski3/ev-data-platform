@@ -6,6 +6,9 @@ on:
     - cron: '0 0 1 * *'        # 1st of every month at 12:00 AM UTC
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   NEON_PROJECT_ID: sparkling-meadow-78717373
   NEON_ORG_ID: org-jolly-bird-48400667
