@@ -907,17 +907,19 @@
     "dataCollectedLeadTitle": "Contact form / lead submission",
     "dataCollectedLeadBody": "If you use the lead submission form (for example, to report a station for the report or to inquire about a featured listing), we collect: name (optional), email address, company name (optional), and message (optional). This data is used only to respond to your submission.",
     "dataCollectedCookieTitle": "Language cookie",
-    "dataCollectedCookieBody": "We use a single cookie, NEXT_LOCALE, to remember your chosen interface language (Polish or English). It is set when you change language, stored for 12 months, and is not used for tracking or profiling.",
+    "dataCollectedCookieBody": "We always use one cookie, NEXT_LOCALE, to remember your chosen interface language (Polish or English). It is set when you change language, stored for 12 months, and is not used for tracking or profiling. Analytics cookies (_ga) are set only if you accept them in the banner, as described below.",
     "dataCollectedAnalyticsTitle": "Analytics and performance monitoring",
     "dataCollectedAnalyticsBody": "We use Vercel Analytics and Vercel Speed Insights for anonymous traffic and load-performance measurement. Per the provider's (Vercel's) documentation, these products do not use cookies and do not collect data that identifies a specific individual - they process aggregated visit and performance data. We have not independently verified this beyond Vercel's published documentation.",
     "legalBasisTitle": "Legal basis for processing",
-    "legalBasisBody": "We process lead-form data based on the controller's legitimate interest (GDPR Art. 6(1)(f)) - responding to inquiries and business contact. If we introduce a newsletter or other marketing communication in the future, it will require separate, explicit consent (GDPR Art. 6(1)(a)).",
+    "legalBasisBody": "We process lead-form data based on the controller's legitimate interest (GDPR Art. 6(1)(f)) - responding to inquiries and business contact. Google Analytics cookies and data are processed only on the basis of your consent (GDPR Art. 6(1)(a) and the Polish Telecommunications Law), which you can withdraw at any time. If we introduce a newsletter or other marketing communication in the future, it will require separate, explicit consent (GDPR Art. 6(1)(a)).",
     "retentionTitle": "Data retention",
     "retentionBody": "We retain lead-submission data until the data subject requests deletion, or until the contact/engagement the submission related to concludes - whichever comes later.",
     "rightsTitle": "Your rights",
     "rightsBody": "You have the right to access, rectify, erase, restrict processing of, and port your data, and to object to processing based on legitimate interest. You may also lodge a complaint with Poland's data protection authority (UODO).",
     "contactTitle": "Contact",
-    "contactBody": "For questions about personal data, email kontakt@evsource.pl."
+    "contactBody": "For questions about personal data, email kontakt@evsource.pl.",
+    "dataCollectedGaTitle": "Google Analytics 4 (only with your consent)",
+    "dataCollectedGaBody": "If you accept analytics cookies in the banner, we load Google Analytics 4 to measure page views and how the site is used. It sets the _ga cookies and sends usage data to Google; advertising personalisation and Google signals are switched off. Nothing is loaded before you accept, and you can withdraw consent at any time using the button below, which also removes the _ga cookies."
   },
   "terms": {
     "title": "Terms of use",
@@ -1251,5 +1253,13 @@
       "title": "Keywords Losing Rank (Position Drop >5)",
       "recommendation": "Recommend: optimize content"
     }
+  },
+  "consent": {
+    "title": "Analytics cookies",
+    "body": "With your permission we use Google Analytics 4 to measure how the site is used. It sets cookies and sends usage data to Google. You can decline, and the site works the same either way.",
+    "privacyLink": "Privacy policy",
+    "accept": "Accept",
+    "reject": "Reject",
+    "change": "Change analytics choice"
   }
 }

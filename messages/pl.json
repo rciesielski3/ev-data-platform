@@ -907,17 +907,19 @@
     "dataCollectedLeadTitle": "Formularz kontaktowy / zgłoszenie",
     "dataCollectedLeadBody": "Jeśli skorzystasz z formularza zgłoszeniowego (np. zgłoszenie stacji do raportu lub oferty wyróżnionego wpisu), zbieramy: imię (opcjonalnie), adres e-mail, nazwę firmy (opcjonalnie) oraz treść wiadomości (opcjonalnie). Dane te są potrzebne wyłącznie do odpowiedzi na zgłoszenie.",
     "dataCollectedCookieTitle": "Plik cookie językowy",
-    "dataCollectedCookieBody": "Używamy jednego pliku cookie, NEXT_LOCALE, aby zapamiętać wybrany przez Ciebie język interfejsu (polski lub angielski). Plik jest ustawiany po zmianie języka, przechowywany przez 12 miesięcy i nie jest wykorzystywany do śledzenia ani profilowania.",
+    "dataCollectedCookieBody": "Zawsze używamy jednego pliku cookie, NEXT_LOCALE, aby zapamiętać wybrany przez Ciebie język interfejsu (polski lub angielski). Plik jest ustawiany po zmianie języka, przechowywany przez 12 miesięcy i nie jest wykorzystywany do śledzenia ani profilowania. Pliki cookie analityczne (_ga) ustawiamy tylko wtedy, gdy zaakceptujesz je w banerze, jak opisano niżej.",
     "dataCollectedAnalyticsTitle": "Analityka i pomiar wydajności",
     "dataCollectedAnalyticsBody": "Korzystamy z Vercel Analytics i Vercel Speed Insights do anonimowego pomiaru ruchu na stronie i wydajności ładowania. Według dokumentacji dostawcy (Vercel) usługi te nie wykorzystują plików cookie i nie zbierają danych pozwalających na identyfikację konkretnej osoby - przetwarzane są zagregowane dane o odwiedzinach i wydajności. Nie weryfikowaliśmy tego niezależnie poza dokumentacją Vercel.",
     "legalBasisTitle": "Podstawa prawna przetwarzania",
-    "legalBasisBody": "Dane z formularza zgłoszeniowego przetwarzamy na podstawie prawnie uzasadnionego interesu administratora (art. 6 ust. 1 lit. f RODO) - odpowiedź na zgłoszenie i kontakt biznesowy. Jeśli w przyszłości wprowadzimy newsletter lub inną komunikację marketingową, będzie ona wymagać odrębnej, wyraźnej zgody (art. 6 ust. 1 lit. a RODO).",
+    "legalBasisBody": "Dane z formularza zgłoszeniowego przetwarzamy na podstawie prawnie uzasadnionego interesu administratora (art. 6 ust. 1 lit. f RODO) - odpowiedź na zgłoszenie i kontakt biznesowy. Pliki cookie i dane Google Analytics przetwarzamy wyłącznie na podstawie Twojej zgody (art. 6 ust. 1 lit. a RODO oraz Prawo telekomunikacyjne), którą możesz w każdej chwili wycofać. Jeśli w przyszłości wprowadzimy newsletter lub inną komunikację marketingową, będzie ona wymagać odrębnej, wyraźnej zgody (art. 6 ust. 1 lit. a RODO).",
     "retentionTitle": "Okres przechowywania danych",
     "retentionBody": "Dane ze zgłoszeń przechowujemy do momentu usunięcia na żądanie osoby, której dane dotyczą, lub do zakończenia współpracy / kontaktu, którego dotyczyło zgłoszenie - w zależności od tego, co nastąpi później.",
     "rightsTitle": "Twoje prawa",
     "rightsBody": "Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz wniesienia sprzeciwu wobec przetwarzania opartego na uzasadnionym interesie. Możesz też wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych (UODO).",
     "contactTitle": "Kontakt",
-    "contactBody": "W sprawach dotyczących danych osobowych pisz na kontakt@evsource.pl."
+    "contactBody": "W sprawach dotyczących danych osobowych pisz na kontakt@evsource.pl.",
+    "dataCollectedGaTitle": "Google Analytics 4 (tylko za Twoją zgodą)",
+    "dataCollectedGaBody": "Jeśli zaakceptujesz pliki cookie analityczne w banerze, ładujemy Google Analytics 4, aby mierzyć odsłony i sposób korzystania ze strony. Ustawia on pliki cookie _ga i wysyła dane o użyciu do Google; personalizacja reklam i sygnały Google są wyłączone. Przed Twoją zgodą nic się nie ładuje, a zgodę możesz w każdej chwili wycofać przyciskiem poniżej, który usuwa też pliki cookie _ga."
   },
   "terms": {
     "title": "Regulamin",
@@ -1251,5 +1253,13 @@
       "title": "Słowa kluczowe tracące ranking (zmiana pozycji >5)",
       "recommendation": "Rekomendacja: zoptymalizuj zawartość"
     }
+  },
+  "consent": {
+    "title": "Pliki cookie analityczne",
+    "body": "Za Twoją zgodą korzystamy z Google Analytics 4, aby mierzyć, jak używana jest strona. Ustawia on pliki cookie i wysyła dane o użyciu do Google. Możesz odmówić, a strona działa tak samo.",
+    "privacyLink": "Polityka prywatności",
+    "accept": "Akceptuję",
+    "reject": "Odrzucam",
+    "change": "Zmień wybór dotyczący analityki"
   }
 }
