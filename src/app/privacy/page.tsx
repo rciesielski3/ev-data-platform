@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { ConsentSettingsButton } from "@/components/analytics/ConsentSettingsButton";
 import PageHeader from "@/components/ui/PageHeader";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -13,7 +14,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-const UPDATED_DATE = "2026-06-22";
+const UPDATED_DATE = "2026-12-25";
 
 const PrivacyPage = async () => {
   const t = await getTranslations("privacy");
@@ -23,6 +24,7 @@ const PrivacyPage = async () => {
     { key: "dataCollectedLead", title: t("dataCollectedLeadTitle"), body: t("dataCollectedLeadBody") },
     { key: "dataCollectedCookie", title: t("dataCollectedCookieTitle"), body: t("dataCollectedCookieBody") },
     { key: "dataCollectedAnalytics", title: t("dataCollectedAnalyticsTitle"), body: t("dataCollectedAnalyticsBody") },
+    { key: "dataCollectedGa", title: t("dataCollectedGaTitle"), body: t("dataCollectedGaBody") },
     { key: "legalBasis", title: t("legalBasisTitle"), body: t("legalBasisBody") },
     { key: "retention", title: t("retentionTitle"), body: t("retentionBody") },
     { key: "rights", title: t("rightsTitle"), body: t("rightsBody") },
@@ -55,6 +57,8 @@ const PrivacyPage = async () => {
             </section>
           ))}
         </div>
+
+        <ConsentSettingsButton />
       </div>
     </main>
   );
