@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { getSnapshotByDate } from "@/lib/snapshots/get-snapshots";
-import { parseUtcDateKey } from "@/lib/snapshots/snapshot-date";
+import { parseUtcDateKey, toUtcMidnight } from "@/lib/snapshots/snapshot-date";
 import { toDailySnapshotDto } from "@/lib/snapshots/snapshot-dto";
 
 export const dynamic = "force-dynamic";
@@ -16,8 +16,15 @@ export const GET = async (
 
   if (!parsedDate) {
     return NextResponse.json(
-      { error: `Invalid date: ${date}. Expected YYYY-MM-DD.` },
+      { error: "Invalid date. Expected a real calendar date as YYYY-MM-DD." },
       { status: 400 },
+    );
+  }
+
+  if (parsedDate.getTime() > toUtcMidnight(new Date()).getTime()) {
+    return NextResponse.json(
+      { error: "No snapshot found for a future date." },
+      { status: 404 },
     );
   }
 

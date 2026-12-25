@@ -58,6 +58,20 @@ describe("GET /api/snapshots/[date]", () => {
     expect(response.status).toBe(400);
   });
 
+  it("returns 400 for an impossible calendar date", async () => {
+    const response = await callRoute("2026-02-31");
+
+    expect(response.status).toBe(400);
+    expect(mockPrisma.dailySnapshot.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("returns 404 for a future date without querying the database", async () => {
+    const response = await callRoute("2999-01-01");
+
+    expect(response.status).toBe(404);
+    expect(mockPrisma.dailySnapshot.findUnique).not.toHaveBeenCalled();
+  });
+
   it("returns 404 when no snapshot exists for the date", async () => {
     mockPrisma.dailySnapshot.findUnique = vi.fn().mockResolvedValue(null);
 
