@@ -13,7 +13,9 @@ export const parseUtcDateKey = (dateKey: string): Date | null => {
 
   const parsed = new Date(`${dateKey}T00:00:00.000Z`);
 
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
+  return Number.isNaN(parsed.getTime()) || formatUtcDateKey(parsed) !== dateKey
+    ? null
+    : parsed;
 };
 
 export type SnapshotDateRange = {

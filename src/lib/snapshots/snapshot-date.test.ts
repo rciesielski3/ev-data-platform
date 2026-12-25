@@ -48,6 +48,11 @@ describe("parseUtcDateKey", () => {
 
   it("rejects keys that are the right shape but not a real calendar date", () => {
     expect(parseUtcDateKey("2026-13-40")).toBeNull();
+    expect(parseUtcDateKey("2026-02-31")).toBeNull();
+    expect(parseUtcDateKey("2027-02-29")).toBeNull();
+    expect(parseUtcDateKey("2028-02-29")?.toISOString()).toBe(
+      "2028-02-29T00:00:00.000Z",
+    );
   });
 });
 
