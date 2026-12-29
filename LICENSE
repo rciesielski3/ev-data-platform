@@ -1,2 +1,46 @@
-MIT License
-Copyright (c) 2026 Rafał Ciesielski
+EVSource - Proprietary License
+All rights reserved
+
+Copyright (c) 2026 Rafał Ciesielski, trading as Adateo Rafał Ciesielski.
+
+"Software" means the source code, documentation, design and other material in
+this repository, except the third-party material described in section 4.
+
+1. Limited permission
+You may view the Software on GitHub. The GitHub Terms of Service additionally
+allow other GitHub users to view and fork public repositories through GitHub's
+functionality. No other right or license is granted.
+
+2. Restrictions
+Except where mandatory law allows, you may not do any of the following without
+prior written permission from the copyright holder:
+- use, run or deploy the Software,
+- copy, modify or create derivative works of it,
+- distribute, publish, sublicense or sell it,
+- use it to offer a product or service that competes with EVSource.
+
+3. Reports and data products
+Reports and data products sold by the copyright holder are not licensed by this
+file. They are covered by separate terms.
+
+4. Third-party material
+Third-party data, including any copies or snapshots stored in this repository,
+and third-party dependencies remain under their own licenses and terms. This
+license claims no rights over them and does not restrict rights you have under
+those terms. This includes:
+- OpenEV Data, licensed under CDLA-Permissive-2.0:
+  https://cdla.dev/permissive-2-0/
+- EIPA data from Urząd Dozoru Technicznego:
+  https://eipa.udt.gov.pl
+
+5. Earlier versions
+This license does not revoke any rights already granted for earlier versions of
+this repository under the license that accompanied them.
+
+6. No warranty
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. TO THE EXTENT PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR
+ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE.
+
+7. Contact
+Permission requests: kontakt@evsource.pl - https://evsource.pl
