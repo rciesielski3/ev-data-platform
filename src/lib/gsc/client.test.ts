@@ -21,8 +21,8 @@ describe('GSC Client', () => {
     };
     const mockGscResponse = {
       rows: [
-        { query: 'stacje ładowania', clicks: 5, impressions: 50, ctr: 0.1, position: 12 },
-        { query: 'mapa ładowarek', clicks: 3, impressions: 40, ctr: 0.075, position: 15 },
+        { keys: ['stacje ładowania'], clicks: 5, impressions: 50, ctr: 0.1, position: 12 },
+        { keys: ['mapa ładowarek'], clicks: 3, impressions: 40, ctr: 0.075, position: 15 },
       ],
     };
 

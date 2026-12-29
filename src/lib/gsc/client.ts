@@ -78,5 +78,11 @@ export const fetchGscData = async (startDate: Date, endDate: Date): Promise<GscQ
   }
 
   const data = (await response.json()) as GscApiResponse;
-  return data.rows || [];
+  return (data.rows ?? []).map(({ keys, clicks, impressions, ctr, position }) => ({
+    query: keys[0],
+    clicks,
+    impressions,
+    ctr,
+    position,
+  }));
 };
