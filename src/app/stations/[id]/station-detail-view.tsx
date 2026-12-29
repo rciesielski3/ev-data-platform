@@ -9,12 +9,12 @@ import Card from "@/components/ui/Card";
 import StationLocationMapClient from "@/app/stations/[id]/station-location-map-client";
 import {
   buildStationSummaryParts,
-  buildSummarySentence,
 } from "@/features/charging/station-summary";
 import { resolveCanonicalStationId } from "@/features/charging/station-canonical";
 import { getMaxPlausiblePowerKw } from "@/features/charging/connectors";
 import { buildStationPlaceJsonLd } from "@/features/charging/station-seo";
 import {
+  buildStationMetaDescription,
   buildStationMetaTitle,
   pickReadableStationName,
 } from "@/features/charging/station-title";
@@ -70,8 +70,6 @@ export const generateStationDetailMetadata = async (
   }
 
   const t = await getTranslations("stationDetail");
-  const tStations = await getTranslations("stations");
-  const locale = await getLocale();
   const summaryParts = buildStationSummaryParts({
     operatorName:
       station.operator?.name ?? station.operator?.normalizedName ?? null,
@@ -87,7 +85,11 @@ export const generateStationDetailMetadata = async (
       pickReadableStationName([station.name]),
       t,
     ),
-    description: buildSummarySentence(summaryParts, tStations, locale),
+    description: buildStationMetaDescription(
+      summaryParts,
+      pickReadableStationName([station.name]),
+      t,
+    ),
   });
 
   return {
