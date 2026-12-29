@@ -25,6 +25,28 @@ const fetchSnapshotsInRange = unstable_cache(
   cacheOptions,
 );
 
+// Totals only: full rows carry per-operator JSON, too large for the cache over long ranges.
+const fetchTrendSnapshots = unstable_cache(
+  (from: string | null, to: string | null) =>
+    prisma.dailySnapshot.findMany({
+      where: {
+        snapshotDate: {
+          ...(from ? { gte: new Date(from) } : {}),
+          ...(to ? { lte: new Date(to) } : {}),
+        },
+      },
+      orderBy: { snapshotDate: "asc" },
+      select: {
+        snapshotDate: true,
+        totalStationCount: true,
+        totalHpcStationCount: true,
+        totalConnectorCount: true,
+      },
+    }),
+  ["trend-snapshots"],
+  cacheOptions,
+);
+
 const fetchSnapshotByDate = unstable_cache(
   (date: string) =>
     prisma.dailySnapshot.findUnique({
@@ -62,6 +84,16 @@ export const getSnapshotsInRange = async (range: SnapshotDateRange) => {
     range.to?.toISOString() ?? null,
   );
   return snapshots.map((snapshot) => reviveDates(snapshot, DATE_KEYS));
+};
+
+export const getTrendSnapshots = async (range: SnapshotDateRange) => {
+  const snapshots = await fetchTrendSnapshots(
+    range.from?.toISOString() ?? null,
+    range.to?.toISOString() ?? null,
+  );
+  return snapshots.map((snapshot) => ({
+    ...reviveDates(snapshot, ["snapshotDate"]),
+  }));
 };
 
 export const getSnapshotByDate = async (date: Date) => {

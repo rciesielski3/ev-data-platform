@@ -132,24 +132,9 @@ export const captureSnapshot = async (
     const message = error instanceof Error ? error.message : "Unknown snapshot error";
 
     try {
-      await prisma.dailySnapshot.upsert({
+      await prisma.dailySnapshot.updateMany({
         where: { snapshotDate },
-        create: {
-          snapshotDate,
-          totalStationCount: 0,
-          totalConnectorCount: 0,
-          totalHpcStationCount: 0,
-          knownPowerConnectorCount: 0,
-          provinceMetrics: [],
-          operatorStats: {},
-          latestImportStatus: null,
-          lastSuccessfulImportRunId: null,
-          error: message,
-        },
-        update: {
-          error: message,
-          capturedAt: new Date(),
-        },
+        data: { error: message, capturedAt: new Date() },
       });
     } catch (persistError) {
       console.error(

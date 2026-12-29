@@ -10,7 +10,7 @@ vi.mock("@/lib/db/prisma");
 const mockPrisma = prisma as unknown as {
   chargingStation: { findMany: Mock };
   ingestionRun: { findFirst: Mock };
-  dailySnapshot: { upsert: Mock };
+  dailySnapshot: { upsert: Mock; updateMany: Mock };
   evModel: { count: Mock };
   chargingOperator: { count: Mock };
 };
@@ -40,6 +40,7 @@ describe("captureSnapshot", () => {
       .fn()
       .mockResolvedValue({ id: "run-1", status: IngestionStatus.SUCCESS });
     mockPrisma.dailySnapshot.upsert = vi.fn().mockResolvedValue({});
+    mockPrisma.dailySnapshot.updateMany = vi.fn().mockResolvedValue({ count: 0 });
     mockPrisma.evModel.count = vi.fn().mockResolvedValue(0);
     mockPrisma.chargingOperator.count = vi.fn().mockResolvedValue(0);
   });
@@ -101,15 +102,17 @@ describe("captureSnapshot", () => {
     expect(result.status).toBe("failed");
     expect(result.error).toBe("connection lost");
 
-    const call = mockPrisma.dailySnapshot.upsert.mock.calls[0][0];
-    expect(call.create.error).toBe("connection lost");
+    expect(mockPrisma.dailySnapshot.upsert).not.toHaveBeenCalled();
+    expect(mockPrisma.dailySnapshot.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ error: "connection lost" }) }),
+    );
   });
 
   it("does not throw when the query fails and the error-record upsert also fails", async () => {
     mockPrisma.chargingStation.findMany = vi
       .fn()
       .mockRejectedValue(new Error("connection lost"));
-    mockPrisma.dailySnapshot.upsert = vi
+    mockPrisma.dailySnapshot.updateMany = vi
       .fn()
       .mockRejectedValue(new Error("db unavailable"));
 

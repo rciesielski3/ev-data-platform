@@ -46,6 +46,7 @@ jobs:
           path: |
             ${{ runner.temp }}/fallback-snapshots/stations.json
             ${{ runner.temp }}/fallback-snapshots/vehicles.json
+            ${{ runner.temp }}/fallback-snapshots/snapshot-history.json
           if-no-files-found: error
           retention-days: 14
 
@@ -54,7 +55,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           changed=0
-          for name in stations vehicles; do
+          for name in stations vehicles snapshot-history; do
             old="src/data/fallback/$name.json"
             new="$RUNNER_TEMP/fallback-snapshots/$name.json"
             cmp -s <(jq -S 'del(.generatedAt)' "$old") <(jq -S 'del(.generatedAt)' "$new") || changed=1

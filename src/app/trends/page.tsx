@@ -7,9 +7,8 @@ import Notice from "@/components/ui/Notice";
 import PageHeader from "@/components/ui/PageHeader";
 import { TrendsHero } from "@/components/ui/TrendsHero";
 import { buildTrendPoints } from "@/features/trends/trend-series";
-import { getSnapshotsInRange, getLatestSnapshot } from "@/lib/snapshots/get-snapshots";
-import { toUtcMidnight } from "@/lib/snapshots/snapshot-date";
-import { toDailySnapshotDto } from "@/lib/snapshots/snapshot-dto";
+import { getTrendSnapshots, getLatestSnapshot } from "@/lib/snapshots/get-snapshots";
+import { formatUtcDateKey, toUtcMidnight } from "@/lib/snapshots/snapshot-date";
 import { OG_IMAGE_PATH } from "@/lib/config/site";
 
 import TrendsChartClient from "@/app/trends/trends-chart-client";
@@ -42,25 +41,31 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-const RANGE_DAYS = { "30": 30, "90": 90 } as const;
+const RANGE_DAYS = { "30": 30, "90": 90, all: null } as const;
+const RANGE_LABELS = { "30": "range30d", "90": "range90d", all: "rangeAll" } as const;
 const RANGE_CHIP =
   "inline-flex min-h-10 items-center rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
 
 type RangeKey = keyof typeof RANGE_DAYS;
 
 const isRangeKey = (value: string | undefined): value is RangeKey =>
-  value === "30" || value === "90";
+  value === "30" || value === "90" || value === "all";
 
-const getTrendPointsForRange = async (rangeDays: number) => {
+const getTrendPointsForRange = async (rangeDays: number | null) => {
   const now = new Date();
-  const from = new Date(now.getTime() - rangeDays * 24 * 60 * 60 * 1000);
+  const from =
+    rangeDays === null
+      ? null
+      : toUtcMidnight(new Date(now.getTime() - rangeDays * 24 * 60 * 60 * 1000));
 
-  const snapshots = await getSnapshotsInRange({
-    from: toUtcMidnight(from),
-    to: toUtcMidnight(now),
-  });
+  const snapshots = await getTrendSnapshots({ from, to: toUtcMidnight(now) });
 
-  return buildTrendPoints(snapshots.map(toDailySnapshotDto));
+  return buildTrendPoints(
+    snapshots.map(({ snapshotDate, ...totals }) => ({
+      date: formatUtcDateKey(snapshotDate),
+      ...totals,
+    })),
+  );
 };
 
 const getTrendMetrics = async () => {
@@ -140,18 +145,15 @@ export default async function TrendsPage({
                 <p className="muted mt-1 text-sm">{t("chartSubtitle")}</p>
               </div>
               <div className="flex gap-2">
-                <Link
-                  href="/trends?range=30"
-                  className={`${RANGE_CHIP} ${activeRange === "30" ? "bg-forest text-cream" : "bg-forest/5 text-forest hover:bg-forest/10"}`}
-                >
-                  {t("range30d")}
-                </Link>
-                <Link
-                  href="/trends?range=90"
-                  className={`${RANGE_CHIP} ${activeRange === "90" ? "bg-forest text-cream" : "bg-forest/5 text-forest hover:bg-forest/10"}`}
-                >
-                  {t("range90d")}
-                </Link>
+                {(["30", "90", "all"] as const).map((key) => (
+                  <Link
+                    key={key}
+                    href={`/trends?range=${key}`}
+                    className={`${RANGE_CHIP} ${activeRange === key ? "bg-forest text-cream" : "bg-forest/5 text-forest hover:bg-forest/10"}`}
+                  >
+                    {t(RANGE_LABELS[key])}
+                  </Link>
+                ))}
               </div>
             </div>
             <div className="card p-4 sm:p-6">

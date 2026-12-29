@@ -28,14 +28,28 @@ const FOREST_MID = "#3f6a58";
 const GRID = "rgb(13 43 34 / 0.1)";
 const TICK = { fontSize: 12, fill: "rgb(13 43 34 / 0.7)" };
 
+const formatDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
 const TrendsChartClient = ({ points, labels }: TrendsChartClientProps) => (
   <ResponsiveContainer width="100%" height={320}>
-    <LineChart data={points} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+    <LineChart
+      data={points.map((point) => ({ ...point, time: Date.parse(point.date) }))}
+      margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
       <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
-      <XAxis dataKey="date" tick={TICK} stroke={GRID} tickLine={false} />
+      <XAxis
+        dataKey="time"
+        type="number"
+        scale="time"
+        domain={["dataMin", "dataMax"]}
+        tickFormatter={formatDay}
+        tick={TICK}
+        stroke={GRID}
+        tickLine={false}
+      />
       <YAxis tick={TICK} stroke={GRID} tickLine={false} allowDecimals={false} />
       <Tooltip
         cursor={{ stroke: GRID }}
+        labelFormatter={(time) => formatDay(Number(time))}
         contentStyle={{
           background: "#fbf8f1",
           border: "1px solid rgb(13 43 34 / 0.1)",

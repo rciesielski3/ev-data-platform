@@ -887,6 +887,7 @@
     "setupRequiredMessage": "Dane są chwilowo niedostępne. Spróbuj ponownie później.",
     "range30d": "Ostatnie 30 dni",
     "range90d": "Ostatnie 90 dni",
+    "rangeAll": "Od początku",
     "chartTitle": "Wzrost w czasie",
     "chartSubtitle": "Łączna liczba stacji, stacji HPC i złączy według daty zrzutu.",
     "totalStationCountLabel": "Stacje łącznie",
