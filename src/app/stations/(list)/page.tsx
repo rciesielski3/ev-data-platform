@@ -480,14 +480,12 @@ const StationsPage = async ({
                         <dt className="text-xs font-semibold uppercase tracking-wider text-forest/70">
                           {t("localizationLabel")}
                         </dt>
-                        <dd className="mt-1.5 font-medium text-forest">
-                          <span className="mr-2 inline-block">
-                            <NavigateButton
-                              latitude={station.latitude}
-                              longitude={station.longitude}
-                              label={tCommon("navigateLabel")}
-                            />
-                          </span>
+                        <dd className="mt-1.5 flex flex-wrap items-center gap-2 font-medium text-forest">
+                          <NavigateButton
+                            latitude={station.latitude}
+                            longitude={station.longitude}
+                            label={tCommon("navigateLabel")}
+                          />
                           {mapHref && (
                             <Button
                               as="a"
