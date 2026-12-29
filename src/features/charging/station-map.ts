@@ -109,6 +109,12 @@ const pushUnique = (values: string[], value: string) => {
   }
 };
 
+// Taking the first N of a province-ordered list would leave whole regions without markers.
+export const sampleEvenly = <T>(items: readonly T[], limit: number): readonly T[] =>
+  items.length <= limit
+    ? items
+    : Array.from({ length: limit }, (_, index) => items[Math.floor((index * items.length) / limit)]);
+
 export const parseStationMapFilters = (
   params: StationMapParams,
 ): StationMapFilters => ({

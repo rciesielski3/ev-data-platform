@@ -2,12 +2,23 @@ import { buildStationDetailsHref } from "@/features/charging/station-details-hre
 import { describe, expect, it } from "vitest";
 
 import {
+  sampleEvenly,
   buildStationMapWhere,
   formatStationMapDto,
   groupStationMapDtos,
   MAP_GROUP_STATION_LIMIT,
   parseStationMapFilters,
 } from "@/features/charging/station-map";
+
+describe("sampleEvenly", () => {
+  it("keeps every item when there are no more than the limit", () => {
+    expect(sampleEvenly([1, 2, 3], 3)).toEqual([1, 2, 3]);
+  });
+
+  it("spreads the picks over the whole list and keeps the order", () => {
+    expect(sampleEvenly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4)).toEqual([1, 3, 6, 8]);
+  });
+});
 
 describe("parseStationMapFilters", () => {
   it("normalizes map filters and ignores invalid power", () => {

@@ -14,6 +14,7 @@ import {
   formatStationMapDto,
   groupStationMapDtos,
   parseStationMapFilters,
+  sampleEvenly,
   type StationMapParams,
 } from "@/features/charging/station-map";
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
@@ -43,10 +44,20 @@ const getMapData = unstable_cache(
   async (filters: ReturnType<typeof parseStationMapFilters>) => {
     const where = buildStationMapWhere(filters);
 
-    const [stations, total, provinceOptions, connectorOptions] =
+    const orderBy = [
+      { province: "asc" as const },
+      { city: "asc" as const },
+      { name: "asc" as const },
+      { updatedAt: "desc" as const },
+    ];
+    const matching = await prisma.chargingStation.findMany({ where, select: { id: true }, orderBy });
+    const sampledIds = sampleEvenly(matching, MAP_STATION_LIMIT).map(({ id }) => id);
+    const total = matching.length;
+
+    const [stations, provinceOptions, connectorOptions] =
       await Promise.all([
         prisma.chargingStation.findMany({
-          where,
+          where: { id: { in: sampledIds } },
           select: {
             id: true,
             name: true,
@@ -67,15 +78,8 @@ const getMapData = unstable_cache(
               orderBy: [{ powerKw: "desc" }, { connectorType: "asc" }],
             },
           },
-          orderBy: [
-            { province: "asc" },
-            { city: "asc" },
-            { name: "asc" },
-            { updatedAt: "desc" },
-          ],
-          take: MAP_STATION_LIMIT,
+          orderBy,
         }),
-        prisma.chargingStation.count({ where }),
         prisma.chargingStation.groupBy({
           by: ["province"],
           where: { province: { not: null } },
@@ -106,7 +110,7 @@ const getMapData = unstable_cache(
       isLimited: total > stationDtos.length,
     };
   },
-  ["map-station-data-v3"],
+  ["map-station-data-v4"],
   { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
