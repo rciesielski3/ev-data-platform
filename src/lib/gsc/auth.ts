@@ -1,24 +1,21 @@
 import { GscAuthConfig } from './types';
 
-export const getGscClient = () => {
-  const credentialsJson = process.env.GOOGLE_GSC_CREDENTIALS;
-  if (!credentialsJson) {
-    throw new Error('GOOGLE_GSC_CREDENTIALS env var not set');
+export const getGscClient = (): GscAuthConfig => {
+  const clientId = process.env.GOOGLE_GSC_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_GSC_CLIENT_SECRET;
+  const refreshToken = process.env.GOOGLE_GSC_REFRESH_TOKEN;
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error('GOOGLE_GSC_CLIENT_ID, GOOGLE_GSC_CLIENT_SECRET and GOOGLE_GSC_REFRESH_TOKEN must be set');
   }
-
-  let credentials: GscAuthConfig;
-  try {
-    credentials = JSON.parse(credentialsJson);
-  } catch (e) {
-    throw new Error('Invalid GOOGLE_GSC_CREDENTIALS JSON: ' + (e as Error).message);
-  }
-
-  // Return credentials for later use in client.ts
-  // (Token refresh handled per-request in client.ts)
-  return credentials;
+  return { clientId, clientSecret, refreshToken };
 };
 
 export const validateGscConfig = (): boolean => {
-  const required = ['GOOGLE_GSC_CREDENTIALS', 'GOOGLE_GSC_SITE_URL'];
+  const required = [
+    'GOOGLE_GSC_CLIENT_ID',
+    'GOOGLE_GSC_CLIENT_SECRET',
+    'GOOGLE_GSC_REFRESH_TOKEN',
+    'GOOGLE_GSC_SITE_URL',
+  ];
   return required.every((key) => process.env[key]);
 };

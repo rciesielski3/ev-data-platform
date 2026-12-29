@@ -1,4 +1,3 @@
-import { sign } from 'jsonwebtoken';
 import { GscQuery, GscAuthConfig, GscApiResponse } from './types';
 import { getGscClient } from './auth';
 
@@ -18,23 +17,7 @@ export const resetTokenCache = () => {
   TOKEN_CACHE.expiresAt = 0;
 };
 
-interface JwtHeader {
-  alg: string;
-  typ: string;
-}
-
-interface JwtPayload {
-  iss: string;
-  sub: string;
-  scope: string;
-  aud: string;
-  iat: number;
-  exp: number;
-}
-
-const signJwt = (header: JwtHeader, payload: JwtPayload, privateKey: string): string => {
-  return sign(payload, privateKey, { algorithm: 'RS256', header });
-};
+const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 const getAccessToken = async (): Promise<string> => {
   const now = Date.now();
@@ -43,29 +26,15 @@ const getAccessToken = async (): Promise<string> => {
   }
 
   const credentials: GscAuthConfig = getGscClient();
-  const header = { alg: 'RS256', typ: 'JWT' };
-  const payload = {
-    iss: credentials.client_email,
-    sub: credentials.client_email,
-    scope: 'https://www.googleapis.com/auth/webmasters.readonly',
-    aud: credentials.token_uri,
-    iat: Math.floor(now / 1000),
-    exp: Math.floor(now / 1000) + 3600,
-  };
 
-  let token: string;
-  try {
-    token = signJwt(header, payload, credentials.private_key);
-  } catch (e) {
-    throw new GscClientError(`Failed to sign JWT: ${(e as Error).message}`);
-  }
-
-  const response = await fetch(credentials.token_uri, {
+  const response = await fetch(TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-      assertion: token,
+      grant_type: 'refresh_token',
+      client_id: credentials.clientId,
+      client_secret: credentials.clientSecret,
+      refresh_token: credentials.refreshToken,
     }).toString(),
   });
 
