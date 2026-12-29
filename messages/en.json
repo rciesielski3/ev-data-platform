@@ -333,12 +333,17 @@
       "Connector power": "Connector power",
       "Payment/authentication": "Payment/authentication"
     },
-    "metaTitle": "{name} - {city} | EVSource",
-    "metaTitleFallback": "{name} | EVSource",
-    "metaTitleWithPower": "{name} - {city} ({power}) | EVSource",
-    "metaTitleFallbackWithPower": "{name} ({power}) | EVSource",
-    "metaTitleOperator": "EV charger {operator}",
-    "metaTitleGeneric": "EV charging station"
+    "metaTitle": "{name}, {city} - EV charging | EVSource",
+    "metaTitleFallback": "{name} - EV charging | EVSource",
+    "metaTitleWithPower": "{name}, {city} - EV charging {power} | EVSource",
+    "metaTitleFallbackWithPower": "{name} - EV charging {power} | EVSource",
+    "metaTitleOperator": "{operator}",
+    "metaTitleGeneric": "EV station",
+    "metaDescriptionLead": "{subject} - EV charging station.",
+    "metaDescriptionFacts": "Connectors: {connectors}, up to {power}.",
+    "metaDescriptionConnectors": "Connectors: {connectors}.",
+    "metaDescriptionPower": "Up to {power}.",
+    "metaDescriptionTail": "Address, map and data from the EIPA/UDT register."
   },
   "stationDetailError": {
     "title": "Station details unavailable",

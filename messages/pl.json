@@ -333,12 +333,17 @@
       "Connector power": "Moc złącza",
       "Payment/authentication": "Płatność/autoryzacja"
     },
-    "metaTitle": "{name} - {city} | EVSource",
-    "metaTitleFallback": "{name} | EVSource",
-    "metaTitleWithPower": "{name} - {city} ({power}) | EVSource",
-    "metaTitleFallbackWithPower": "{name} ({power}) | EVSource",
-    "metaTitleOperator": "Ładowarka {operator}",
-    "metaTitleGeneric": "Stacja ładowania EV"
+    "metaTitle": "{name}, {city} - stacja ładowania | EVSource",
+    "metaTitleFallback": "{name} - stacja ładowania | EVSource",
+    "metaTitleWithPower": "{name}, {city} - stacja ładowania {power} | EVSource",
+    "metaTitleFallbackWithPower": "{name} - stacja ładowania {power} | EVSource",
+    "metaTitleOperator": "{operator}",
+    "metaTitleGeneric": "Stacja EV",
+    "metaDescriptionLead": "{subject} - stacja ładowania samochodów elektrycznych.",
+    "metaDescriptionFacts": "Złącza: {connectors}, moc do {power}.",
+    "metaDescriptionConnectors": "Złącza: {connectors}.",
+    "metaDescriptionPower": "Moc do {power}.",
+    "metaDescriptionTail": "Adres, mapa i dane z rejestru EIPA/UDT."
   },
   "stationDetailError": {
     "title": "Szczegóły stacji niedostępne",
