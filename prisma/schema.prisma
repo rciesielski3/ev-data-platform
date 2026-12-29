@@ -258,6 +258,13 @@ model DailySnapshot {
   @@index([capturedAt])
 }
 
+model DailyPriceSummary {
+  id         String   @id @default(cuid())
+  date       DateTime @unique
+  summary    Json
+  capturedAt DateTime @default(now())
+}
+
 model GaUser {
   id                  String   @id @default(cuid())
   userId              String   @unique
