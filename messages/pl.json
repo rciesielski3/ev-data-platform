@@ -177,8 +177,10 @@
     "backLink": "Wróć do pojazdów"
   },
   "stations": {
-    "title": "Stacje ładowania EV: szukaj według miasta i mocy | EVSource",
-    "description": "Znajdź stacje ładowania EV w Polsce. Filtruj według miasta, operatora i mocy ładowania, a wyniki przeglądaj na czytelnej liście z danych EIPA/UDT.",
+    "title": "Stacje ładowania samochodów elektrycznych w Polsce",
+    "description": "Znajdź stacje ładowania samochodów elektrycznych w Polsce. Filtruj według miasta, operatora i mocy, a wyniki przeglądaj na liście z danych EIPA/UDT.",
+    "metaTitle": "Stacje ładowania samochodów elektrycznych w Polsce | EVSource",
+    "metaDescription": "Wyszukiwarka stacji ładowania samochodów elektrycznych w Polsce. Filtruj po mieście, operatorze i mocy. Dane z oficjalnego rejestru EIPA/UDT.",
     "viewInsightsLink": "Zobacz statystyki",
     "browseCatalogLink": "Przeglądaj katalog EV",
     "setupRequiredMessage": "Dane są chwilowo niedostępne. Spróbuj ponownie później.",
@@ -578,8 +580,10 @@
     "unknownExplanation": "Brak daty potwierdzenia danych dla tej stacji."
   },
   "map": {
-    "title": "Mapa ładowarek EV w Polsce - interaktywna | EVSource",
-    "description": "Interaktywna mapa ładowarek EV w Polsce oparta na rejestrze EIPA/UDT. Przeglądaj stacje na mapie, filtruj je i sprawdź operatora oraz złącza.",
+    "title": "Interaktywna mapa stacji ładowania w Polsce",
+    "description": "Mapa stacji ładowania samochodów elektrycznych w Polsce oparta na rejestrze EIPA/UDT. Przeglądaj stacje na mapie, filtruj je i sprawdź operatora oraz złącza.",
+    "metaTitle": "Mapa stacji ładowania w Polsce - interaktywna | EVSource",
+    "metaDescription": "Interaktywna mapa stacji ładowania samochodów elektrycznych w Polsce z rejestru EIPA/UDT. Filtruj po województwie, złączu i mocy, sprawdź operatora.",
     "searchListLink": "Lista wyszukiwania",
     "viewInsightsLink": "Zobacz statystyki",
     "setupRequiredMessage": "Dane są chwilowo niedostępne. Spróbuj ponownie później.",

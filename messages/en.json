@@ -177,8 +177,10 @@
     "backLink": "Back to vehicles"
   },
   "stations": {
-    "title": "Search EV Charging Stations by City and Power | EVSource",
-    "description": "Find EV charging stations in Poland. Filter by city, operator and charging power, and browse results in a clear list built on EIPA/UDT data.",
+    "title": "Electric Car Charging Stations in Poland",
+    "description": "Find electric car charging stations in Poland. Filter by city, operator and charging power, and browse results in a clear list built on EIPA/UDT data.",
+    "metaTitle": "Electric Car Charging Stations in Poland | EVSource",
+    "metaDescription": "Search electric car charging stations in Poland. Filter by city, operator and power. Data from the official EIPA/UDT register, shown in a clear list.",
     "viewInsightsLink": "View insights",
     "browseCatalogLink": "Browse EV catalog",
     "setupRequiredMessage": "Data is temporarily unavailable. Please try again later.",
@@ -578,8 +580,10 @@
     "unknownExplanation": "No data-confirmation date is available for this station."
   },
   "map": {
-    "title": "EV Charging Map Poland - Interactive | EVSource",
-    "description": "Interactive map of EV chargers in Poland based on the EIPA/UDT register. Browse stations on the map, apply filters, and check operator and connectors.",
+    "title": "Interactive Map of EV Charging Stations in Poland",
+    "description": "Interactive map of electric car charging stations in Poland based on the EIPA/UDT register. Browse stations, apply filters, and check operator and connectors.",
+    "metaTitle": "Interactive Map of EV Charging Stations in Poland | EVSource",
+    "metaDescription": "Interactive map of electric car charging stations in Poland from the EIPA/UDT register. Filter by province, connector and power, and check the operator.",
     "searchListLink": "Search list",
     "viewInsightsLink": "View insights",
     "setupRequiredMessage": "Data is temporarily unavailable. Please try again later.",
