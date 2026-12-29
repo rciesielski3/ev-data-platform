@@ -8,6 +8,8 @@ import {
   findUnderperformers,
   KeywordWithPrevious,
 } from "@/features/seo/metrics";
+import { findCompetingPages, summarizePages } from "@/features/seo/pages";
+import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
 import { GscKeyword, GscSnapshot, GscMetrics } from "@prisma/client";
 
 import DailyTotalsChartClient, {
@@ -90,6 +92,16 @@ const fetchDailyTotals = async (): Promise<DailyTotalPoint[]> => {
   }));
 };
 
+const fetchPageQueries = async () => {
+  const siteUrl = process.env.GOOGLE_GSC_SITE_URL;
+  if (!siteUrl) return [];
+  await throwIfBudgetPaused("detail");
+  return prisma.gscPageQuery.findMany({
+    where: { siteUrl },
+    select: { page: true, query: true, clicks: true, impressions: true, position: true },
+  });
+};
+
 export default async function SEODashboardPage() {
   const t = await getTranslations("seo");
 
@@ -112,6 +124,16 @@ export default async function SEODashboardPage() {
     console.error("Failed to fetch daily totals:", error);
   }
 
+  let pageQueries: Awaited<ReturnType<typeof fetchPageQueries>> = [];
+
+  try {
+    pageQueries = await fetchPageQueries();
+  } catch (error) {
+    console.error("Failed to fetch page queries:", error);
+  }
+
+  const pages = summarizePages(pageQueries).slice(0, 20);
+  const competingPages = findCompetingPages(pageQueries).slice(0, 20);
   const summary = metrics || { totalKeywords: 0, avgImpressions: 0, avgClicks: 0, avgCtr: 0 };
   const topPerformers = keywords.slice(0, 10);
   const underperformers = findUnderperformers(keywords, 5);
@@ -246,6 +268,70 @@ export default async function SEODashboardPage() {
             </p>
           </div>
         )}
+
+        <div className="card mb-8">
+          <h2 className="font-display text-xl font-semibold tracking-tight mb-4">{t("pages.title")}</h2>
+          {pages.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b border-forest/20 text-xs uppercase tracking-wider text-forest/70">
+                  <tr>
+                    <th className="text-left py-2 px-4">{t("pages.page")}</th>
+                    <th className="text-left py-2 px-4">{t("pages.topQuery")}</th>
+                    <th className="text-right py-2 px-4">{t("pages.position")}</th>
+                    <th className="text-right py-2 px-4">{t("pages.clicks")}</th>
+                    <th className="text-right py-2 px-4">{t("pages.impressions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pages.map((row) => (
+                    <tr key={row.page} className="border-b border-forest/10 hover:bg-forest/5">
+                      <td className="py-3 px-4 break-all">{row.page}</td>
+                      <td className="py-3 px-4">{row.topQuery}</td>
+                      <td className="text-right py-3 px-4">{row.position.toFixed(1)}</td>
+                      <td className="text-right py-3 px-4">{row.clicks}</td>
+                      <td className="text-right py-3 px-4">{row.impressions}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">{t("pages.empty")}</p>
+          )}
+        </div>
+
+        <div className="card mb-8">
+          <h2 className="font-display text-xl font-semibold tracking-tight mb-4">{t("competingPages.title")}</h2>
+          {competingPages.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="border-b border-forest/20 text-xs uppercase tracking-wider text-forest/70">
+                  <tr>
+                    <th className="text-left py-2 px-4">{t("competingPages.query")}</th>
+                    <th className="text-left py-2 px-4">{t("competingPages.pages")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {competingPages.map((row) => (
+                    <tr key={row.query} className="border-b border-forest/10 align-top">
+                      <td className="py-3 px-4">{row.query}</td>
+                      <td className="py-3 px-4">
+                        <ul>
+                          {row.pages.map((page) => (
+                            <li key={page} className="break-all">{page}</li>
+                          ))}
+                        </ul>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">{t("competingPages.empty")}</p>
+          )}
+        </div>
 
         {/* Recommendations */}
         <div className="card bg-forest/5">

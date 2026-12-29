@@ -15,6 +15,14 @@ export interface GscDailyRow {
   position: number;
 }
 
+export interface GscPageQueryRow {
+  page: string;
+  query: string;
+  clicks: number;
+  impressions: number;
+  position: number;
+}
+
 export interface GscApiRow {
   keys: string[];
   clicks: number;
