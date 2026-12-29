@@ -281,13 +281,19 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
       .addTo(layer);
 
     for (const station of results) {
+      const navigationHref = buildNavigationHref(station.latitude, station.longitude);
+
       leaflet
         .marker([station.latitude, station.longitude], {
           icon: buildStationMarkerIcon(leaflet),
           title: station.name,
         })
         .bindPopup(
-          `<article class="station-map-popup"><h3>${escapeHtml(station.name)}</h3><a class="station-map-popup-link" href="${escapeHtml(buildStationDetailsHref(station.id))}">${escapeHtml(t("client.viewStationDetailsLink"))}</a></article>`,
+          `<article class="station-map-popup"><h3>${escapeHtml(station.name)}</h3><a class="station-map-popup-link" href="${escapeHtml(buildStationDetailsHref(station.id))}">${escapeHtml(t("client.viewStationDetailsLink"))}</a>${
+            navigationHref
+              ? `<a class="station-map-popup-link" target="_blank" rel="noopener noreferrer" href="${escapeHtml(navigationHref)}">${escapeHtml(tCommon("navigateLabel"))}</a>`
+              : ""
+          }</article>`,
         )
         .addTo(layer);
     }
@@ -301,7 +307,7 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
       layer.remove();
       markerLayer.addTo(map);
     };
-  }, [origin, results, groups, mapSetupRevision, t]);
+  }, [origin, results, groups, mapSetupRevision, t, tCommon]);
 
   const showAll = () => {
     nearby.reset();
