@@ -36,7 +36,9 @@ const getCachedIndex = unstable_cache(
   { revalidate: DATA_REVALIDATE_SECONDS },
 );
 
-const compareText = (a: string | null, b: string | null) => (a ?? "").localeCompare(b ?? "", "pl");
+// Missing values go last, as in the database order.
+const compareText = (a: string | null, b: string | null) =>
+  a === null || b === null ? Number(a === null) - Number(b === null) : a.localeCompare(b, "pl");
 
 export const getStationIndex = async (): Promise<{ stations: NearbyStation[]; isFallback: boolean }> => {
   try {

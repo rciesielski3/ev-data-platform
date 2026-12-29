@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
-import { useTransition, type FormEvent } from "react";
+import { useRef, useTransition, type FormEvent } from "react";
 
 import Button from "@/components/ui/Button";
 import FilterField from "@/components/ui/FilterField";
@@ -25,6 +25,7 @@ const StationMapFiltersClient = ({
   const pathname = usePathname();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
 
   const updateFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,6 +49,8 @@ const StationMapFiltersClient = ({
   };
 
   const clearFilters = () => {
+    // With nothing applied the URL does not change, so the form has to be reset here.
+    formRef.current?.reset();
     startTransition(() => {
       router.replace(pathname);
     });
@@ -55,7 +58,7 @@ const StationMapFiltersClient = ({
 
   return (
     <Card className="mb-6 !rounded-[2rem] !p-5 sm:!p-6">
-      <form onSubmit={updateFilters} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <form ref={formRef} onSubmit={updateFilters} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <FilterField label={t("provinceLabel")}>
           <select
             name="province"
@@ -134,7 +137,7 @@ const StationMapFiltersClient = ({
           </Button>
         </div>
       </form>
-      {filters.payment && <p className="muted mt-3 text-xs">{t("paymentNote")}</p>}
+      <p className="muted mt-3 text-xs">{t("paymentNote")}</p>
     </Card>
   );
 };
