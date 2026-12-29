@@ -83,16 +83,16 @@ export const generateMetadata = async ({
 
   if (isFilteredView(filters)) {
     return {
-      title: t("title") || "Electric Vehicles & EV Models - evsource.pl",
-      description: t("description") || "Porównaj 2000+ modeli pojazdów elektrycznych. Zasięg, pojemność baterii, czas ładowania, ceny i specyfikacje.",
+      title: t("title"),
+      description: t("description"),
       alternates: { canonical: "/vehicles" },
       robots: { index: false, follow: true },
     };
   }
 
   return {
-    title: t("title") || "Electric Vehicles & EV Models - evsource.pl",
-    description: t("description") || "Porównaj 2000+ modeli pojazdów elektrycznych. Zasięg, pojemność baterii, czas ładowania, ceny i specyfikacje.",
+    title: t("title"),
+    description: t("description"),
     alternates: { canonical: "/vehicles" },
   };
 };
@@ -175,7 +175,7 @@ export default async function VehiclesPage({
       <header className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-forest sm:text-5xl">
-            {t("title")}
+            {t("heading")}
           </h1>
           <p className="muted mt-4 max-w-2xl text-lg">
             {t("descriptionWithCount", { count: data.total })}

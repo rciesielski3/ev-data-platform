@@ -114,12 +114,13 @@
     "b2bCtaBody": "Raport porównawczy oparty na pełnym pokryciu rynku albo wyróżnione miejsce na liście operatorów - porozmawiajmy o Twoich potrzebach.",
     "b2bCtaButton": "Skontaktuj się",
     "chargingCardTitle": "Sprawdź czas ładowania dla Twojego modelu",
-    "chargingCardDescription": "Porównaj pojazdy elektryczne i dowiedz się, jak długo trwa ich ładowanie na różnych typach złączy.",
+    "chargingCardDescription": "Sprawdź zasięg, baterię i moc ładowania samochodów elektrycznych oraz szacunkowy koszt ładowania.",
     "snapshotAsOf": "Dane awaryjne z {date}. Baza danych jest chwilowo niedostępna."
   },
   "vehicles": {
-    "title": "Porównaj Modele Pojazdów Elektrycznych - evsource.pl",
-    "description": "Porównaj 2000+ modeli pojazdów elektrycznych. Zasięg, pojemność baterii, czas ładowania, ceny i specyfikacje.",
+    "title": "Samochody elektryczne - zasięg, bateria, ładowanie - evsource.pl",
+    "heading": "Samochody elektryczne",
+    "description": "Katalog modeli elektrycznych: zasięg, pojemność baterii, moc ładowania, dane techniczne i szacunkowy koszt ładowania.",
     "descriptionWithCount": "Przeglądaj {count} pojazdów elektrycznych w naszej bazie danych.",
     "activeFilter": "Aktywny filtr",
     "availableVehicles": "Dostępne pojazdy",

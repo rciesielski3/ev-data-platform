@@ -114,12 +114,13 @@
     "b2bCtaBody": "A benchmark report built on full market coverage, or a featured spot in the operator listing - let's talk about what you need.",
     "b2bCtaButton": "Get in touch",
     "chargingCardTitle": "Check Charging Time for Your Model",
-    "chargingCardDescription": "Compare electric vehicles and learn how long their charging takes on different connector types.",
+    "chargingCardDescription": "Check the range, battery and charging power of electric vehicles, plus the estimated charging cost.",
     "snapshotAsOf": "Fallback data from {date}. The database is temporarily unavailable."
   },
   "vehicles": {
-    "title": "Compare Electric Vehicle Models - evsource.pl",
-    "description": "Compare 2000+ electric vehicle models. Range, battery capacity, charging time, prices and specifications for all available EVs.",
+    "title": "Electric vehicles - range, battery, charging - evsource.pl",
+    "heading": "Electric vehicles",
+    "description": "Electric vehicle catalogue: range, battery capacity, charging power, technical specs and estimated charging cost.",
     "descriptionWithCount": "Browse {count} electric vehicles in our database.",
     "activeFilter": "Active filter",
     "availableVehicles": "Available vehicles",
