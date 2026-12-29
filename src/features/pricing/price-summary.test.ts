@@ -97,8 +97,14 @@ const summarize = (specs: Spec[], maxAgeDays?: number) => {
     });
   });
 
-  return buildPriceSummary({ dynamic, points, stations, pools, now: NOW,
-    maxAgeDays });
+  return buildPriceSummary({
+    dynamic,
+    points,
+    stations,
+    pools,
+    now: NOW,
+    maxAgeDays,
+  });
 };
 
 describe("buildPriceSummary", () => {
@@ -145,7 +151,10 @@ describe("buildPriceSummary", () => {
   });
 
   it("ignores m3, kg, min and missing units", () => {
-    const missingUnit = { ...price("3.00"), unit: undefined } as unknown as Price;
+    const missingUnit = {
+      ...price("3.00"),
+      unit: undefined,
+    } as unknown as Price;
     const newer = "2026-12-20T10:00:00+01:00";
     const summary = summarize([
       {

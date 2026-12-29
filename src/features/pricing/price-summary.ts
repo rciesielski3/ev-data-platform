@@ -71,14 +71,16 @@ const getNewestEntries = (
 ) => {
   const entries = (prices ?? [])
     .filter((entry) => entry.unit === unit)
-    .map((entry) => ({ value: Number(entry.price), time: Date.parse(entry.ts) }))
+    .map((entry) => ({
+      value: Number(entry.price),
+      time: Date.parse(entry.ts),
+    }))
     .filter((entry) => Number.isFinite(entry.time));
 
   const newest = entries.reduce((max, entry) => Math.max(max, entry.time), 0);
 
   return entries.filter((entry) => entry.time === newest);
 };
-
 
 const medianOf = (values: number[]) => percentile(sortNumbers(values), 0.5);
 
