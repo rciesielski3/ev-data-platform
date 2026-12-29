@@ -12,7 +12,7 @@ export type DailySnapshotDto = {
   totalHpcStationCount: number;
   knownPowerConnectorCount: number;
   provinceMetrics: DailySnapshotProvinceMetric[];
-  operatorStats: DailySnapshotOperatorStat[];
+  operatorStats?: DailySnapshotOperatorStat[];
   latestImportStatus: string | null;
   lastSuccessfulImportRunId: string | null;
   error: string | null;
@@ -20,7 +20,8 @@ export type DailySnapshotDto = {
 };
 
 export const toDailySnapshotDto = (
-  snapshot: Omit<DailySnapshot, "precomputedStats">,
+  snapshot: Omit<DailySnapshot, "precomputedStats" | "operatorStats"> &
+    Partial<Pick<DailySnapshot, "operatorStats">>,
 ): DailySnapshotDto => ({
   date: snapshot.snapshotDate.toISOString().slice(0, 10),
   totalStationCount: snapshot.totalStationCount,
@@ -28,7 +29,7 @@ export const toDailySnapshotDto = (
   totalHpcStationCount: snapshot.totalHpcStationCount,
   knownPowerConnectorCount: snapshot.knownPowerConnectorCount,
   provinceMetrics: snapshot.provinceMetrics as DailySnapshotProvinceMetric[],
-  operatorStats: snapshot.operatorStats as DailySnapshotOperatorStat[],
+  operatorStats: snapshot.operatorStats as DailySnapshotOperatorStat[] | undefined,
   latestImportStatus: snapshot.latestImportStatus,
   lastSuccessfulImportRunId: snapshot.lastSuccessfulImportRunId,
   error: snapshot.error,
