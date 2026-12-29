@@ -26,6 +26,7 @@ type Spec = {
   power?: number;
   interfaceId?: number;
   operatorId?: number;
+  stationType?: string;
 };
 
 const summarize = (specs: Spec[]) => {
@@ -61,7 +62,7 @@ const summarize = (specs: Spec[]) => {
       pool_id: id,
       latitude: 52,
       longitude: 21,
-      type: "E",
+      type: spec.stationType ?? "E",
       ts: TS,
     });
     pools.push({
@@ -211,15 +212,14 @@ describe("buildPriceSummary", () => {
   });
 
   it("skips points that are not on an electric station", () => {
-    const summary = buildPriceSummary({
-      dynamic: [{ point_id: 1, code: "P1", prices: [price("2.00")] }],
-      points: [],
-      stations: [],
-      pools: [],
-      now: NOW,
-    });
+    const summary = summarize([{ stationType: "G" }]);
 
     expect(summary.overall).toBeNull();
+    expect(summary.droppedPoints).toEqual({
+      noKwhPrice: 0,
+      implausible: 0,
+      stale: 0,
+    });
   });
 
   it("returns null stats for empty input", () => {
