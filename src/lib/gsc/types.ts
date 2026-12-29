@@ -7,8 +7,16 @@ export interface GscQuery {
   position: number;
 }
 
+export interface GscApiRow {
+  keys: string[];
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
 export interface GscApiResponse {
-  rows: GscQuery[];
+  rows?: GscApiRow[];
 }
 
 export interface GscAuthConfig {
