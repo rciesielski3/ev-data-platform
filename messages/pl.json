@@ -1,5 +1,6 @@
 {
   "common": {
+    "navigateLabel": "Nawiguj",
     "setupRequiredTitle": "Dane chwilowo niedostępne",
     "unavailableBody": "Dane są chwilowo niedostępne. Spróbuj ponownie później.",
     "retry": "Spróbuj ponownie",

@@ -1,5 +1,6 @@
 {
   "common": {
+    "navigateLabel": "Navigate",
     "setupRequiredTitle": "Data temporarily unavailable",
     "unavailableBody": "Data is temporarily unavailable. Please try again later.",
     "retry": "Retry",

@@ -11,6 +11,7 @@ import {
   StationGroupCard,
   buildStationMarkerIcon,
 } from "@/features/charging/leaflet-tile-layer";
+import { buildNavigationHref } from "@/features/charging/station-details";
 import { buildStationDetailsHref } from "@/features/charging/station-details-href";
 import type { StationMapGroup } from "@/features/charging/station-map";
 import { STATION_POWER_CLASSES } from "@/features/charging/station-map-power";
@@ -25,6 +26,7 @@ const MARKER_BATCH_SIZE = 100;
 
 const StationMapClient = ({ groups }: StationMapClientProps) => {
   const t = useTranslations("map");
+  const tCommon = useTranslations("common");
   const mapElementRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerLayerRef = useRef<LayerGroup | null>(null);
@@ -42,6 +44,8 @@ const StationMapClient = ({ groups }: StationMapClientProps) => {
     const primaryStation = group.stations[0];
 
     if (group.stationCount === 1 && primaryStation) {
+      const navigationHref = buildNavigationHref(group.latitude, group.longitude);
+
       return `
   <article class="station-map-popup">
     <p>${escapeHtml(group.operatorNames[0] ?? "")}</p>
@@ -71,6 +75,11 @@ const StationMapClient = ({ groups }: StationMapClientProps) => {
     >
       ${escapeHtml(t("client.viewStationDetailsLink"))}
     </a>
+    ${
+      navigationHref
+        ? `<a class="station-map-popup-link" target="_blank" rel="noopener noreferrer" href="${escapeHtml(navigationHref)}">${escapeHtml(tCommon("navigateLabel"))}</a>`
+        : ""
+    }
   </article>
 `;
     }
@@ -131,7 +140,7 @@ const StationMapClient = ({ groups }: StationMapClientProps) => {
     }
   </article>
 `;
-  }, [t]);
+  }, [t, tCommon]);
 
   useEffect(() => {
     let cancelled = false;

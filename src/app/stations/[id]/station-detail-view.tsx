@@ -4,6 +4,7 @@ import { ArrowLeft, Cable, Zap } from "lucide-react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import NavigateButton from "@/components/ui/navigate-button";
 import Badge from "@/components/ui/Badge";
 import Card from "@/components/ui/Card";
 import StationLocationMapClient from "@/app/stations/[id]/station-location-map-client";
@@ -247,6 +248,13 @@ export const StationDetailView = async ({ id }: { id: string }) => {
             {details.quality.completeness.scorePercent}%{" "}
             {t("completenessLabel")}
           </Badge>
+        </div>
+        <div className="mt-5">
+          <NavigateButton
+            latitude={station.latitude}
+            longitude={station.longitude}
+            label={tCommon("navigateLabel")}
+          />
         </div>
       </header>
 

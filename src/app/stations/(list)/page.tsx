@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Disclosure from "@/components/ui/Disclosure";
 import FilterField from "@/components/ui/FilterField";
+import NavigateButton from "@/components/ui/navigate-button";
 import Notice from "@/components/ui/Notice";
 import PageHeader from "@/components/ui/PageHeader";
 import { buildStationQuality } from "@/features/charging/data-quality";
@@ -480,6 +481,13 @@ const StationsPage = async ({
                           {t("localizationLabel")}
                         </dt>
                         <dd className="mt-1.5 font-medium text-forest">
+                          <span className="mr-2 inline-block">
+                            <NavigateButton
+                              latitude={station.latitude}
+                              longitude={station.longitude}
+                              label={tCommon("navigateLabel")}
+                            />
+                          </span>
                           {mapHref && (
                             <Button
                               as="a"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildNavigationHref,
   buildOpenStreetMapHref,
   buildStationDetails,
 } from "@/features/charging/station-details";
@@ -15,6 +16,15 @@ describe("buildStationDetails", () => {
     expect(buildOpenStreetMapHref(Number.NaN, 21.0122)).toBeNull();
     expect(buildOpenStreetMapHref(91, 21.0122)).toBeNull();
     expect(buildOpenStreetMapHref(52.2297, 181)).toBeNull();
+  });
+
+  it("builds navigation links from station coordinates", () => {
+    expect(buildNavigationHref(52.2297, 21.0122)).toBe(
+      "https://www.google.com/maps/dir/?api=1&destination=52.2297,21.0122",
+    );
+    expect(buildNavigationHref(Number.NaN, 21.0122)).toBeNull();
+    expect(buildNavigationHref(91, 21.0122)).toBeNull();
+    expect(buildNavigationHref(52.2297, 181)).toBeNull();
   });
 
   it("formats station detail fields and connector rows for display", () => {
