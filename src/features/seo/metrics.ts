@@ -37,7 +37,7 @@ export const formatMetric = (value: number): string => {
   if (value >= 1000) {
     return (value / 1000).toFixed(1) + 'K';
   }
-  return value.toString();
+  return Number(value.toFixed(1)).toString();
 };
 
 export const calculateKeywordPreviousPosition = (snapshots: { date: Date; position: number }[]): number | undefined => {
