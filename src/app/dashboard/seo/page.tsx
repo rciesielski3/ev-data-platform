@@ -10,6 +10,10 @@ import {
 } from "@/features/seo/metrics";
 import { GscKeyword, GscSnapshot, GscMetrics } from "@prisma/client";
 
+import DailyTotalsChartClient, {
+  type DailyTotalPoint,
+} from "@/app/dashboard/seo/daily-totals-chart-client";
+
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -69,6 +73,23 @@ async function fetchMetrics() {
   return prisma.gscMetrics.findUnique({ where: { siteUrl } });
 }
 
+const fetchDailyTotals = async (): Promise<DailyTotalPoint[]> => {
+  const siteUrl = process.env.GOOGLE_GSC_SITE_URL;
+  if (!siteUrl) return [];
+  const since = new Date(Date.now() - 480 * 24 * 60 * 60 * 1000);
+  const rows = await prisma.gscDailyTotal.findMany({
+    where: { siteUrl, date: { gte: since } },
+    select: { date: true, clicks: true, impressions: true },
+    orderBy: { date: "asc" },
+  });
+
+  return rows.map(({ date, clicks, impressions }) => ({
+    date: date.toISOString().slice(0, 10),
+    clicks,
+    impressions,
+  }));
+};
+
 export default async function SEODashboardPage() {
   const t = await getTranslations("seo");
 
@@ -81,6 +102,14 @@ export default async function SEODashboardPage() {
     metrics = await fetchMetrics();
   } catch (error) {
     console.error("Failed to fetch data:", error);
+  }
+
+  let dailyTotals: DailyTotalPoint[] = [];
+
+  try {
+    dailyTotals = await fetchDailyTotals();
+  } catch (error) {
+    console.error("Failed to fetch daily totals:", error);
   }
 
   const summary = metrics || { totalKeywords: 0, avgImpressions: 0, avgClicks: 0, avgCtr: 0 };
@@ -111,6 +140,21 @@ export default async function SEODashboardPage() {
             label={t("summary.ctr")}
             value={calculateCtrPercentage(summary.avgCtr)}
           />
+        </div>
+
+        <div className="card mb-8">
+          <h2 className="font-display text-xl font-semibold tracking-tight mb-4">{t("dailyTotals.title")}</h2>
+          {dailyTotals.length > 0 ? (
+            <DailyTotalsChartClient
+              points={dailyTotals}
+              labels={{
+                clicks: t("dailyTotals.clicks"),
+                impressions: t("dailyTotals.impressions"),
+              }}
+            />
+          ) : (
+            <p className="muted">{t("dailyTotals.empty")}</p>
+          )}
         </div>
 
         {/* Top Performers */}

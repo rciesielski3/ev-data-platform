@@ -1281,6 +1281,12 @@
       "clicks": "Średnie kliknięcia (7d)",
       "ctr": "Średni CTR"
     },
+    "dailyTotals": {
+      "title": "Dzienne kliknięcia i wyświetlenia",
+      "clicks": "Kliknięcia",
+      "impressions": "Wyświetlenia",
+      "empty": "Brak danych dziennych."
+    },
     "topKeywords": {
       "title": "Top 10 słów kluczowych po kliknięciach"
     },

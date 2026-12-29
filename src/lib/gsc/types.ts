@@ -7,6 +7,14 @@ export interface GscQuery {
   position: number;
 }
 
+export interface GscDailyRow {
+  date: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+}
+
 export interface GscApiRow {
   keys: string[];
   clicks: number;

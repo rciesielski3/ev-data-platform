@@ -1281,6 +1281,12 @@
       "clicks": "Avg Clicks (7d)",
       "ctr": "Avg CTR"
     },
+    "dailyTotals": {
+      "title": "Daily clicks and impressions",
+      "clicks": "Clicks",
+      "impressions": "Impressions",
+      "empty": "No daily data available yet."
+    },
     "topKeywords": {
       "title": "Top 10 Keywords by Clicks"
     },

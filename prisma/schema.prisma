@@ -318,3 +318,15 @@ model GscMetrics {
 
   @@index([siteUrl])
 }
+
+model GscDailyTotal {
+  id          String   @id @default(cuid())
+  siteUrl     String
+  date        DateTime
+  clicks      Int
+  impressions Int
+  ctr         Float
+  position    Float
+
+  @@unique([siteUrl, date])
+}
