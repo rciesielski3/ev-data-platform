@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isCronAuthorized, unauthorizedResponse } from '@/lib/cron/authorize';
 import { syncGscData } from '@/server/jobs/sync-gsc';
+import { syncGscDailyTotals } from '@/server/jobs/sync-gsc-totals';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,11 +12,13 @@ const handleSync = async (req: NextRequest) => {
 
   try {
     const result = await syncGscData();
+    const { daysUpserted } = await syncGscDailyTotals();
     return NextResponse.json(
       {
         success: true,
         keywordsUpserted: result.keywordsUpserted,
         snapshotsCreated: result.snapshotsCreated,
+        daysUpserted,
         timestamp: new Date().toISOString(),
       },
       { status: 200 }
