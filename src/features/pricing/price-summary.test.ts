@@ -27,6 +27,8 @@ type Spec = {
   interfaceId?: number;
   operatorId?: number;
   stationType?: string;
+  province?: string;
+  extraInterfaceId?: number;
 };
 
 const summarize = (specs: Spec[]) => {
@@ -53,6 +55,16 @@ const summarize = (specs: Spec[]) => {
           power: spec.power ?? 50,
           ts: TS,
         },
+        ...(spec.extraInterfaceId
+          ? [
+              {
+                interfaces: [spec.extraInterfaceId],
+                cable_attached: true,
+                power: spec.power ?? 50,
+                ts: TS,
+              },
+            ]
+          : []),
       ],
       charging_solutions: [{ mode: 4, power: 999 }],
       ts: TS,
@@ -63,6 +75,14 @@ const summarize = (specs: Spec[]) => {
       latitude: 52,
       longitude: 21,
       type: spec.stationType ?? "E",
+      location: spec.province
+        ? {
+            province: spec.province,
+            city: "",
+            community: "",
+            district: "",
+          }
+        : undefined,
       ts: TS,
     });
     pools.push({
@@ -197,6 +217,59 @@ describe("buildPriceSummary", () => {
     expect(summary.overall?.points).toBe(1);
     expect(summary.byPowerClass).toEqual({ ac: null, dc: null, hpc: null });
     expect(summary.byOperator).toEqual({});
+    expect(summary.unclassifiedPoints).toBe(1);
+  });
+
+  it("classes points with only AC connectors as ac whatever the power", () => {
+    const summary = summarize([
+      { power: 43, interfaceId: TYPE2, prices: [price("1.00")] },
+    ]);
+
+    expect(summary.byPowerClass.ac?.median).toBe(1);
+    expect(summary.byPowerClass.dc).toBeNull();
+    expect(summary.unclassifiedPoints).toBe(0);
+  });
+
+  it("classes mixed AC and DC connectors by power", () => {
+    const summary = summarize([
+      { power: 43, interfaceId: TYPE2, extraInterfaceId: CCS2 },
+    ]);
+
+    expect(summary.byPowerClass.ac).toBeNull();
+    expect(summary.byPowerClass.dc?.points).toBe(1);
+  });
+
+  it("groups by province and power class with at least 5 points", () => {
+    const summary = summarize([
+      ...Array.from({ length: 5 }, () => ({ province: "mazowieckie" })),
+      ...Array.from({ length: 4 }, () => ({
+        province: "mazowieckie",
+        power: 200,
+      })),
+      ...Array.from({ length: 4 }, () => ({ province: "lubuskie" })),
+      ...Array.from({ length: 5 }, () => ({})),
+    ]);
+
+    expect(summary.byProvince).toEqual({
+      mazowieckie: { dc: { points: 5, median: 2, p10: 2, p90: 2 } },
+    });
+  });
+
+  it("reports per-minute prices apart from kWh prices", () => {
+    const older = "2026-11-01T10:00:00+01:00";
+    const min = (value: string, ts = TS) => price(value, ts, "min");
+    const kwh = price("2.00");
+    const summary = summarize([
+      { prices: [kwh, min("0.40"), min("0.00"), min("0.60"), min("9", older)] },
+      { prices: [kwh, min("10.00")] },
+      { prices: [kwh, min("0.10")] },
+      { prices: [kwh, min("0.00"), min("0.30", older)] },
+      { prices: [kwh, min("0.30", "2025-01-01T10:00:00+01:00")] },
+      { prices: [min("0.30")] },
+    ]);
+
+    expect(summary.perMinute).toEqual({ points: 3, median: 0.5 });
+    expect(summary.overall).toMatchObject({ points: 5, median: 2 });
   });
 
   it("omits operators with fewer than 5 points", () => {
@@ -227,6 +300,9 @@ describe("buildPriceSummary", () => {
       overall: null,
       byPowerClass: { ac: null, dc: null, hpc: null },
       byOperator: {},
+      byProvince: {},
+      perMinute: null,
+      unclassifiedPoints: 0,
       droppedPoints: { noKwhPrice: 0, implausible: 0, stale: 0 },
     });
   });
