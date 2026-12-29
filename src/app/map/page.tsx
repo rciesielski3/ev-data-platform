@@ -198,7 +198,7 @@ const MapDataPanel = async ({ params }: { params: StationMapParams }) => {
           </div>
         )}
 
-        <StationMapClient groups={data.groups} />
+        <StationMapClient groups={data.groups} filters={filters} />
       </div>
     </>
   );
