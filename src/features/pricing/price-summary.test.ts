@@ -230,6 +230,13 @@ describe("buildPriceSummary", () => {
     expect(summary.unclassifiedPoints).toBe(0);
   });
 
+  it("does not treat unmapped connectors as ac", () => {
+    const summary = summarize([{ power: 50, interfaceId: 30 }]);
+
+    expect(summary.byPowerClass.ac).toBeNull();
+    expect(summary.byPowerClass.dc?.points).toBe(1);
+  });
+
   it("classes mixed AC and DC connectors by power", () => {
     const summary = summarize([
       { power: 43, interfaceId: TYPE2, extraInterfaceId: CCS2 },
