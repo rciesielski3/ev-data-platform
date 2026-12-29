@@ -2,12 +2,47 @@ import { buildStationDetailsHref } from "@/features/charging/station-details-hre
 import { describe, expect, it } from "vitest";
 
 import {
+  sampleEvenly,
+  sampleLocations,
   buildStationMapWhere,
   formatStationMapDto,
   groupStationMapDtos,
   MAP_GROUP_STATION_LIMIT,
   parseStationMapFilters,
 } from "@/features/charging/station-map";
+
+describe("sampleEvenly", () => {
+  it("keeps every item when there are no more than the limit", () => {
+    expect(sampleEvenly([1, 2, 3], 3)).toEqual([1, 2, 3]);
+  });
+
+  it("spreads the picks over the whole list and keeps the order", () => {
+    expect(sampleEvenly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 4)).toEqual([1, 3, 6, 8]);
+  });
+});
+
+describe("sampleLocations", () => {
+  const at = (id: string, latitude: number) => ({ id, latitude, longitude: 21 });
+  const rows = [at("a1", 50), at("a2", 50), at("b", 51), at("c1", 52), at("c2", 52), at("c3", 52), at("d", 53)];
+
+  it("never splits stations that share a map marker", () => {
+    const ids = sampleLocations(rows, 4).map((row) => row.id);
+
+    for (const site of [["a1", "a2"], ["c1", "c2", "c3"]]) {
+      expect([0, site.length]).toContain(site.filter((id) => ids.includes(id)).length);
+    }
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids.length).toBeLessThanOrEqual(4);
+  });
+
+  it("still shows a marker when one spot alone exceeds the limit", () => {
+    expect(sampleLocations([at("a1", 50), at("a2", 50), at("a3", 50)], 2)).toHaveLength(2);
+  });
+
+  it("keeps everything when the stations fit", () => {
+    expect(sampleLocations(rows, 7)).toEqual(rows);
+  });
+});
 
 describe("parseStationMapFilters", () => {
   it("normalizes map filters and ignores invalid power", () => {

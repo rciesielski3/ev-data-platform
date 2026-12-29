@@ -45,6 +45,8 @@ export type StationMapInput = {
 
 export const MAP_GROUP_STATION_LIMIT = 5;
 
+const MARKER_PRECISION = 3;
+
 export type StationMapDto = ReturnType<typeof formatStationMapDto>;
 
 export type StationMapGroupStation = Pick<StationMapDto, "id" | "name">;
@@ -109,6 +111,38 @@ const pushUnique = (values: string[], value: string) => {
   }
 };
 
+// Taking the first N of a province-ordered list would leave whole regions without markers.
+export const sampleEvenly = <T>(items: readonly T[], limit: number): readonly T[] =>
+  items.length <= limit
+    ? items
+    : Array.from({ length: limit }, (_, index) => items[Math.floor((index * items.length) / limit)]);
+
+// A marker stands for every station at one spot, so sample spots, not single stations.
+export const sampleLocations = <T extends { latitude: number; longitude: number }>(
+  stations: readonly T[],
+  limit: number,
+): readonly T[] => {
+  if (stations.length <= limit) return stations;
+
+  const locations = new Map<string, T[]>();
+
+  for (const station of stations) {
+    const key = coordinateBucket(station.latitude, station.longitude, MARKER_PRECISION);
+    locations.set(key, [...(locations.get(key) ?? []), station]);
+  }
+
+  const groups = [...locations.values()];
+  let count = Math.min(groups.length, limit);
+  let sample = sampleEvenly(groups, count).flat();
+
+  while (sample.length > limit && count > 1) {
+    count = Math.max(1, Math.floor((count * limit) / sample.length));
+    sample = sampleEvenly(groups, count).flat();
+  }
+
+  return sample.slice(0, limit);
+};
+
 export const parseStationMapFilters = (
   params: StationMapParams,
 ): StationMapFilters => ({
@@ -167,7 +201,7 @@ export const formatStationMapDto = (station: StationMapInput) => ({
 
 export const groupStationMapDtos = (
   stations: StationMapDto[],
-  coordinatePrecision = 3,
+  coordinatePrecision = MARKER_PRECISION,
 ): StationMapGroup[] => {
   const groupsByCoordinate = new Map<
     string,
