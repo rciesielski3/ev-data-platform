@@ -65,3 +65,39 @@ describe('findCompetingPages', () => {
     expect(competing.map(({ query }) => query)).toEqual(['big', 'small']);
   });
 });
+
+describe('URL fragments', () => {
+  const rows = [
+    row('/stations', 'x', 6, 10, 1),
+    row('/stations#faq', 'x', 4, 20, 2),
+    row('/map?province=a', 'x', 10),
+    row('/map', 'x', 9),
+  ];
+
+  it('merges rows that differ only by fragment in page summaries', () => {
+    expect(summarizePages(rows)[0]).toEqual({
+      page: '/stations',
+      clicks: 3,
+      impressions: 10,
+      position: 14,
+      topQuery: 'x',
+    });
+    expect(summarizePages(rows).map(({ page }) => page)).toEqual([
+      '/stations',
+      '/map?province=a',
+      '/map',
+    ]);
+  });
+
+  it('applies the competing threshold after merging fragments', () => {
+    expect(findCompetingPages(rows)).toEqual([
+      { query: 'x', pages: ['/stations', '/map?province=a'] },
+    ]);
+  });
+
+  it('does not report a page as competing with its own fragment', () => {
+    expect(
+      findCompetingPages([row('/stations', 'x', 50), row('/stations#faq', 'x', 50)])
+    ).toEqual([]);
+  });
+});

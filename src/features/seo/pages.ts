@@ -18,24 +18,39 @@ const groupBy = (rows: GscPageQueryRow[], key: 'page' | 'query') => {
 const byImpressions = (a: { impressions: number }, b: { impressions: number }) =>
   b.impressions - a.impressions;
 
+const sumClicks = (rows: GscPageQueryRow[]) => rows.reduce((sum, { clicks }) => sum + clicks, 0);
+
+const weightedPosition = (rows: GscPageQueryRow[]) =>
+  rows.reduce((sum, row) => sum + row.position * row.impressions, 0) / sumImpressions(rows);
+
+// Search Console reports in-page anchors as separate pages.
+const mergeFragments = (rows: GscPageQueryRow[]): GscPageQueryRow[] => {
+  const withoutFragment = rows.map((row) => ({ ...row, page: row.page.split('#')[0] }));
+  return groupBy(withoutFragment, 'page').flatMap(([page, pageRows]) =>
+    groupBy(pageRows, 'query').map(([query, group]) => ({
+      page,
+      query,
+      clicks: sumClicks(group),
+      impressions: sumImpressions(group),
+      position: weightedPosition(group),
+    }))
+  );
+};
+
 export const summarizePages = (rows: GscPageQueryRow[]) =>
-  groupBy(rows, 'page')
-    .map(([page, group]) => {
-      const impressions = sumImpressions(group);
-      return {
-        page,
-        clicks: group.reduce((sum, { clicks }) => sum + clicks, 0),
-        impressions,
-        position:
-          group.reduce((sum, row) => sum + row.position * row.impressions, 0) / impressions,
-        topQuery: [...group].sort(byImpressions)[0].query,
-      };
-    })
+  groupBy(mergeFragments(rows), 'page')
+    .map(([page, group]) => ({
+      page,
+      clicks: sumClicks(group),
+      impressions: sumImpressions(group),
+      position: weightedPosition(group),
+      topQuery: [...group].sort(byImpressions)[0].query,
+    }))
     .sort(byImpressions);
 
 export const findCompetingPages = (rows: GscPageQueryRow[]) =>
   groupBy(
-    rows.filter(({ impressions }) => impressions >= COMPETING_MIN_IMPRESSIONS),
+    mergeFragments(rows).filter(({ impressions }) => impressions >= COMPETING_MIN_IMPRESSIONS),
     'query'
   )
     .filter(([, group]) => group.length > 1)
