@@ -31,4 +31,5 @@ jobs:
       - run: npm run import:eipa
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          EIPA_EXPORT_KEY: ${{ secrets.EIPA_EXPORT_KEY }}
           EIPA_PRUNE_DRY_RUN: ${{ inputs.prune_dry_run && '1' || '' }}
