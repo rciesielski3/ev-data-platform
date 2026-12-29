@@ -4,7 +4,8 @@ const DEFAULT_EIPA_EXPORT_KEY = "cc00241029ceddb4013bf2e166193882";
 const EIPA_EXPORT_BASE_URL = "https://eipa.udt.gov.pl/reader/export-data";
 
 export const getEipaExportKey = () =>
-  process.env.EIPA_EXPORT_KEY ?? DEFAULT_EIPA_EXPORT_KEY;
+  // An unset GitHub Actions secret arrives as an empty string.
+  process.env.EIPA_EXPORT_KEY || DEFAULT_EIPA_EXPORT_KEY;
 
 const fetchEipaExport = async <T>(resource: string): Promise<T> => {
   const exportKey = getEipaExportKey();
