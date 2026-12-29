@@ -24,7 +24,7 @@ const getPosition = () =>
     navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10_000, maximumAge: 60_000 });
   });
 
-export const useNearbyStations = ({ connector, minPowerKw }: NearbyFilters) => {
+export const useNearbyStations = ({ connector, minPowerKw, operator, payment }: NearbyFilters) => {
   const [state, setState] = useState<NearbyState>({ phase: "idle" });
   const stationsRef = useRef<NearbyStation[] | null>(null);
   // The permission prompt has no timeout, so the button stays usable and only the latest attempt counts.
@@ -54,7 +54,7 @@ export const useNearbyStations = ({ connector, minPowerKw }: NearbyFilters) => {
 
     try {
       if (!stationsRef.current) {
-        const response = await fetch("/api/stations/nearby-index", { signal: AbortSignal.timeout(20_000) });
+        const response = await fetch("/api/stations/nearby-index?v=2", { signal: AbortSignal.timeout(20_000) });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         stationsRef.current = ((await response.json()) as { stations: NearbyStation[] }).stations;
       }
@@ -71,9 +71,9 @@ export const useNearbyStations = ({ connector, minPowerKw }: NearbyFilters) => {
   const found = useMemo(
     () =>
       state.phase === "ready"
-        ? searchNearby(state.stations, state.origin, { connector, minPowerKw })
+        ? searchNearby(state.stations, state.origin, { connector, minPowerKw, operator, payment })
         : null,
-    [state, connector, minPowerKw],
+    [state, connector, minPowerKw, operator, payment],
   );
 
   const isFar = found?.isFar ?? false;

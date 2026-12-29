@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  buildFallbackMapData,
   buildFallbackStationDetail,
   buildFallbackStationTotals,
   buildFallbackStationsData,
@@ -94,18 +93,6 @@ describe("buildFallbackStationDetail", () => {
   });
 });
 
-describe("buildFallbackMapData", () => {
-  it("filters by connector and reports the limit", () => {
-    const result = buildFallbackMapData(stations, { connector: "chademo" }, 10);
-
-    expect(result.total).toBe(1);
-    expect(result.stationDtos.map((s) => s.id)).toEqual(["1"]);
-    expect(result.isLimited).toBe(false);
-    expect(buildFallbackMapData(stations, {}, 1).isLimited).toBe(true);
-    expect(buildFallbackMapData(stations, {}, 10).provinceOptions).toEqual(["małopolskie", "mazowieckie"]);
-  });
-});
-
 describe("buildFallbackStationTotals", () => {
   it("counts stations, distinct operators and provinces", () => {
     expect(buildFallbackStationTotals(stations)).toEqual({ stationCount: 3, operatorCount: 2, provinceCount: 2 });
@@ -139,20 +126,5 @@ describe("fallback location filter with a full province name", () => {
     const result = buildFallbackStationsData(mixed, { location: "opolskie", page: 1 }, 20, generatedAt);
 
     expect(result.stations.map((s) => s.id)).toEqual(["o"]);
-  });
-});
-
-describe("buildFallbackMapData above the limit", () => {
-  it("shows markers for provinces at the end of the alphabet", () => {
-    const many = ["dolnośląskie", "mazowieckie", "zachodniopomorskie"].flatMap((province) =>
-      [1, 2, 3, 4].map((index) =>
-        station({ id: `${province}-${index}`, province, latitude: 50 + index / 10, longitude: 17 + province.length / 10 }),
-      ),
-    );
-
-    const data = buildFallbackMapData(many, {}, 3);
-
-    expect(data.stationDtos.map((dto) => dto.province)).toEqual(["dolnośląskie", "mazowieckie", "zachodniopomorskie"]);
-    expect(data.total).toBe(12);
   });
 });

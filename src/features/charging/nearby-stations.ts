@@ -8,13 +8,19 @@ export type NearbyStation = {
   longitude: number;
   operator: string;
   connectors: Array<[type: string, powerKw: number | null]>;
+  province: string | null;
+  payments: number;
 };
 
 export type NearbyResult = NearbyStation & { distanceKm: number; maxPowerKw: number | null };
 
 export type Coordinates = { latitude: number; longitude: number };
 
-export type NearbyFilters = { connector?: string; minPowerKw?: number };
+export type PaymentFilter = "card" | "online";
+
+export type NearbyFilters = { connector?: string; minPowerKw?: number; operator?: string; payment?: PaymentFilter };
+
+const PAYMENT_BITS: Record<PaymentFilter, number> = { card: 1, online: 2 };
 
 const EARTH_RADIUS_KM = 6371;
 const FAR_FROM_POLAND_KM = 100;
@@ -41,6 +47,8 @@ export const toNearbyStation = (station: {
   longitude: number;
   operator: { name: string | null; normalizedName: string } | null;
   connectors: Array<{ connectorType: string; powerKw: number | null }>;
+  province: string | null;
+  acceptedPaymentMethods: readonly string[];
 }): NearbyStation => ({
   id: station.id,
   name: station.name?.trim() || station.externalCode?.trim() || "Charging station",
@@ -49,30 +57,40 @@ export const toNearbyStation = (station: {
   operator: formatStationOperatorLabel(station.operator),
   connectors: [
     ...new Map(
-      station.connectors.map(({ connectorType, powerKw }): NearbyStation["connectors"][number] => [connectorType, powerKw])
+      [...station.connectors]
+        .sort((a, b) => (b.powerKw ?? -1) - (a.powerKw ?? -1) || a.connectorType.localeCompare(b.connectorType))
+        .map(({ connectorType, powerKw }): NearbyStation["connectors"][number] => [connectorType, powerKw])
         .map((connector) => [connector.join("|"), connector]),
     ).values(),
   ],
+  province: station.province,
+  payments:
+    (station.acceptedPaymentMethods.includes("PAYMENT_CARD") ? PAYMENT_BITS.card : 0) |
+    (station.acceptedPaymentMethods.includes("ONLINE_PAYMENT") ? PAYMENT_BITS.online : 0),
 });
 
 // Cached without property names: unstable_cache silently skips entries over 2 MB.
 export const packStations = (stations: readonly NearbyStation[]) =>
   stations.map(
-    ({ id, name, latitude, longitude, operator, connectors }) =>
-      [id, name, latitude, longitude, operator, connectors] as const,
+    ({ id, name, latitude, longitude, operator, connectors, province, payments }) =>
+      [id, name, latitude, longitude, operator, connectors, province, payments] as const,
   );
 
 export const unpackStations = (packed: ReturnType<typeof packStations>): NearbyStation[] =>
-  packed.map(([id, name, latitude, longitude, operator, connectors]) => ({
+  packed.map(([id, name, latitude, longitude, operator, connectors, province, payments]) => ({
     id,
     name,
     latitude,
     longitude,
     operator,
     connectors,
+    province,
+    payments,
   }));
 
-const matchesFilters = (station: NearbyStation, { connector, minPowerKw }: NearbyFilters) => {
+const matchesFilters = (station: NearbyStation, { connector, minPowerKw, operator, payment }: NearbyFilters) => {
+  if (operator && station.operator !== operator) return false;
+  if (payment && !(station.payments & PAYMENT_BITS[payment])) return false;
   if (!connector && !minPowerKw) return true;
 
   return station.connectors.some(
@@ -81,6 +99,16 @@ const matchesFilters = (station: NearbyStation, { connector, minPowerKw }: Nearb
       (!minPowerKw || (powerKw ?? 0) >= minPowerKw),
   );
 };
+
+export const filterMapStations = (
+  stations: readonly NearbyStation[],
+  { province, ...filters }: NearbyFilters & { province?: string },
+): NearbyStation[] =>
+  stations.filter(
+    (station) =>
+      (!province || station.province?.toLocaleLowerCase("pl") === province.toLocaleLowerCase("pl")) &&
+      matchesFilters(station, filters),
+  );
 
 export const findNearestStations = (
   stations: readonly NearbyStation[],

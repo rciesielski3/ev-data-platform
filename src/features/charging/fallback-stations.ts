@@ -1,7 +1,5 @@
 import type { Prisma } from "@prisma/client";
 
-import type { StationMapFilters } from "@/features/charging/station-map";
-import { formatStationMapDto, groupStationMapDtos, sampleLocations } from "@/features/charging/station-map";
 import { buildOperatorFilterOptions, findExactProvince, type StationSearchFilters } from "@/features/charging/station-search";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
@@ -171,39 +169,3 @@ export const buildFallbackStationTotals = (stations: FallbackStationRecord[]) =>
   operatorCount: new Set(stations.flatMap((station) => (station.operator ? [station.operator.normalizedName] : []))).size,
   provinceCount: new Set(stations.flatMap((station) => (station.province ? [station.province] : []))).size,
 });
-
-export const buildFallbackMapData = (
-  stations: FallbackStationRecord[],
-  filters: StationMapFilters,
-  limit: number,
-) => {
-  const matching = stations
-    .filter((station) => {
-      if (filters.province && !equalsText(station.province, filters.province)) return false;
-      if (!filters.connector && !filters.minPowerKw) return true;
-      return station.connectors.some(
-        (connector) =>
-          (!filters.connector || equalsText(connector.connectorType, filters.connector)) &&
-          (!filters.minPowerKw || (connector.powerKw ?? 0) >= filters.minPowerKw),
-      );
-    })
-    .sort(
-      (a, b) =>
-        compareNullableText(a.province, b.province) || compareNullableText(a.city, b.city) || compareNullableText(a.name, b.name),
-    );
-
-  const stationDtos = sampleLocations(matching, limit).map(formatStationMapDto);
-
-  return {
-    stationDtos,
-    groups: groupStationMapDtos(stationDtos),
-    total: matching.length,
-    provinceOptions: [...new Set(stations.flatMap((station) => (station.province ? [station.province] : [])))].sort((a, b) =>
-      a.localeCompare(b, "pl"),
-    ),
-    connectorOptions: [...new Set(stations.flatMap((station) => station.connectors.map((connector) => connector.connectorType)))]
-      .sort((a, b) => a.localeCompare(b, "pl"))
-      .map((connectorType) => ({ connectorType })),
-    isLimited: matching.length > stationDtos.length,
-  };
-};
