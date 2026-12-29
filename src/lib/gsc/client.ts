@@ -1,4 +1,11 @@
-import { GscQuery, GscDailyRow, GscAuthConfig, GscApiRow, GscApiResponse } from './types';
+import {
+  GscQuery,
+  GscDailyRow,
+  GscPageQueryRow,
+  GscAuthConfig,
+  GscApiRow,
+  GscApiResponse,
+} from './types';
 import { getGscClient } from './auth';
 
 const GSC_API_URL = 'https://www.googleapis.com/webmasters/v3/sites';
@@ -104,6 +111,17 @@ export const fetchGscDailyTotals = async (startDate: Date, endDate: Date): Promi
     clicks,
     impressions,
     ctr,
+    position,
+  }));
+};
+
+export const fetchGscPageQueries = async (startDate: Date, endDate: Date): Promise<GscPageQueryRow[]> => {
+  const rows = await querySearchAnalytics(startDate, endDate, ['page', 'query'], 5000);
+  return rows.map(({ keys, clicks, impressions, position }) => ({
+    page: keys[0],
+    query: keys[1],
+    clicks,
+    impressions,
     position,
   }));
 };

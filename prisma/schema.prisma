@@ -319,6 +319,18 @@ model GscMetrics {
   @@index([siteUrl])
 }
 
+model GscPageQuery {
+  id          String @id @default(cuid())
+  siteUrl     String
+  page        String
+  query       String
+  clicks      Int
+  impressions Int
+  position    Float
+
+  @@unique([siteUrl, page, query])
+}
+
 model GscDailyTotal {
   id          String   @id @default(cuid())
   siteUrl     String
