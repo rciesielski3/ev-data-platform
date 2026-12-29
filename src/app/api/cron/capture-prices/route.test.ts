@@ -17,6 +17,16 @@ vi.mock("@/server/jobs/capture-price-summary", () => ({
 const request = () =>
   new NextRequest("http://localhost/api/cron/capture-prices");
 
+const counts = {
+  dynamic: 15000,
+  points: 15000,
+  stations: 7000,
+  pools: 6000,
+  priced: 13000,
+  resolved: 13000,
+  summarized: 10000,
+};
+
 describe("capture-prices cron route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -36,15 +46,36 @@ describe("capture-prices cron route", () => {
     vi.mocked(capturePriceSummary).mockResolvedValue({
       date: "2026-12-29",
       status: "captured",
+      counts,
     });
 
     const response = await GET(request());
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({
+    expect(await response.json()).toMatchObject({
       date: "2026-12-29",
       status: "captured",
     });
+  });
+
+  it("fails a skipped run and logs the reason and counts", async () => {
+    const log = vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    const result = {
+      date: "2026-12-29",
+      status: "skipped" as const,
+      reason: "too few pools",
+      counts: { ...counts, pools: 10 },
+    };
+    vi.mocked(capturePriceSummary).mockResolvedValue(result);
+
+    const response = await GET(request());
+
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual(result);
+    expect(log).toHaveBeenCalledWith(
+      "[cron/capture-prices] Skipped: too few pools",
+      JSON.stringify(result.counts),
+    );
   });
 
   it("returns 500 when the job fails", async () => {

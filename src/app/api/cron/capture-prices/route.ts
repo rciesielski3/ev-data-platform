@@ -15,7 +15,12 @@ const handleCapture = async (request: NextRequest) => {
     const result = await capturePriceSummary();
 
     if (result.status === "skipped") {
-      console.warn("[cron/capture-prices] Skipped: implausible EIPA data");
+      console.error(
+        `[cron/capture-prices] Skipped: ${result.reason}`,
+        JSON.stringify(result.counts),
+      );
+
+      return NextResponse.json(result, { status: 502 });
     }
 
     return NextResponse.json(result);
