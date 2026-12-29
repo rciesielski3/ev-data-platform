@@ -46,9 +46,6 @@ vi.mock("@/lib/sources/ingestion", () => ({
   checkForRecordCountRegression: async () => false,
 }));
 vi.mock("@/lib/snapshots/capture-snapshot", () => ({ captureSnapshot: vi.fn() }));
-vi.mock("@/lib/snapshots/delete-expired-snapshots", () => ({
-  deleteExpiredSnapshots: vi.fn(),
-}));
 vi.mock("@/lib/monitoring/regression-detection", () => ({
   checkPerCapitaRegressions: async () => ({ detected: false }),
   checkStationCountRegression: mocks.countRegression,
