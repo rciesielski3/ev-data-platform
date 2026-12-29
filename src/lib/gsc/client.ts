@@ -1,4 +1,4 @@
-import { GscQuery, GscAuthConfig, GscApiResponse } from './types';
+import { GscQuery, GscDailyRow, GscAuthConfig, GscApiRow, GscApiResponse } from './types';
 import { getGscClient } from './auth';
 
 const GSC_API_URL = 'https://www.googleapis.com/webmasters/v3/sites';
@@ -49,7 +49,12 @@ const getAccessToken = async (): Promise<string> => {
   return data.access_token;
 };
 
-export const fetchGscData = async (startDate: Date, endDate: Date): Promise<GscQuery[]> => {
+const querySearchAnalytics = async (
+  startDate: Date,
+  endDate: Date,
+  dimensions: string[],
+  rowLimit: number
+): Promise<GscApiRow[]> => {
   const siteUrl = process.env.GOOGLE_GSC_SITE_URL;
   if (!siteUrl) {
     throw new GscClientError('GOOGLE_GSC_SITE_URL not set');
@@ -68,8 +73,8 @@ export const fetchGscData = async (startDate: Date, endDate: Date): Promise<GscQ
     body: JSON.stringify({
       startDate: startDate.toISOString().split('T')[0],
       endDate: endDate.toISOString().split('T')[0],
-      dimensions: ['query'],
-      rowLimit: 10000,
+      dimensions,
+      rowLimit,
     }),
   });
 
@@ -78,8 +83,24 @@ export const fetchGscData = async (startDate: Date, endDate: Date): Promise<GscQ
   }
 
   const data = (await response.json()) as GscApiResponse;
-  return (data.rows ?? []).map(({ keys, clicks, impressions, ctr, position }) => ({
+  return data.rows ?? [];
+};
+
+export const fetchGscData = async (startDate: Date, endDate: Date): Promise<GscQuery[]> => {
+  const rows = await querySearchAnalytics(startDate, endDate, ['query'], 10000);
+  return rows.map(({ keys, clicks, impressions, ctr, position }) => ({
     query: keys[0],
+    clicks,
+    impressions,
+    ctr,
+    position,
+  }));
+};
+
+export const fetchGscDailyTotals = async (startDate: Date, endDate: Date): Promise<GscDailyRow[]> => {
+  const rows = await querySearchAnalytics(startDate, endDate, ['date'], 1000);
+  return rows.map(({ keys, clicks, impressions, ctr, position }) => ({
+    date: keys[0],
     clicks,
     impressions,
     ctr,

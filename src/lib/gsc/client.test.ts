@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { fetchGscData, resetTokenCache } from './client';
+import { fetchGscData, fetchGscDailyTotals, resetTokenCache } from './client';
 
 // Mock fetch globally
 global.fetch = vi.fn() as unknown as typeof fetch;
@@ -73,5 +73,32 @@ describe('GSC Client', () => {
     const endDate = new Date('2026-09-27');
 
     await expect(fetchGscData(startDate, endDate)).rejects.toThrow('GSC API error');
+  });
+
+  it('should request daily totals by date', async () => {
+    const mockFetch = global.fetch as ReturnType<typeof vi.fn>;
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: 'mock-token-123', expires_in: 3600 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          rows: [{ keys: ['2026-09-20'], clicks: 2, impressions: 80, ctr: 0.025, position: 30 }],
+        }),
+      });
+
+    const data = await fetchGscDailyTotals(new Date('2026-09-20'), new Date('2026-09-27'));
+
+    expect(JSON.parse(mockFetch.mock.calls[1][1].body)).toEqual({
+      startDate: '2026-09-20',
+      endDate: '2026-09-27',
+      dimensions: ['date'],
+      rowLimit: 1000,
+    });
+    expect(data).toEqual([
+      { date: '2026-09-20', clicks: 2, impressions: 80, ctr: 0.025, position: 30 },
+    ]);
   });
 });
