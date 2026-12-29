@@ -138,7 +138,7 @@
     "batteryNetLabel": "Bateria netto",
     "dcChargeLabel": "Ładowanie DC",
     "drivetrainLabel": "Napęd",
-    "chargingCostLabel": "Ładowanie publiczne AC",
+    "chargingCostLabel": "Koszt na publicznym AC",
     "chargingCostFromLabel": "od ok. {price} zł",
     "sourceImported": "Źródło {source} / zaimportowano {date}"
   },
@@ -162,7 +162,7 @@
     "winterRangeLabel": "Zasięg zimowy (szacunkowo)",
     "chargingCostAcLabel": "Koszt na publicznej ładowarce AC",
     "chargingCostDcLabel": "Koszt na publicznej ładowarce DC",
-    "chargingCostDisclaimer": "Szacunkowo, za pełne naładowanie od 0% na publicznych ładowarkach, według cen z grudnia 2026. Bez strat ładowania i opłat za czas. Ładowanie w domu jest zwykle tańsze.",
+    "chargingCostDisclaimer": "Szacunkowo, za pełne naładowanie od 0% na publicznych ładowarkach, według cen operatorów w EIPA, stan na grudzień 2026. Ceny różnią się między operatorami. Bez strat ładowania i opłat za minutę. Ładowanie w domu jest zwykle tańsze.",
     "dataSourceLabel": "Źródło danych: {source}",
     "originalSourceLink": "Oryginalne źródło",
     "lastImportedLabel": "Ostatni import: {date}",

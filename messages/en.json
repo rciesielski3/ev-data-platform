@@ -138,7 +138,7 @@
     "batteryNetLabel": "Battery Net",
     "dcChargeLabel": "DC Charge",
     "drivetrainLabel": "Drivetrain",
-    "chargingCostLabel": "Public AC charging",
+    "chargingCostLabel": "Public AC cost",
     "chargingCostFromLabel": "from about {price} zł",
     "sourceImported": "Source {source} / imported {date}"
   },
@@ -162,7 +162,7 @@
     "winterRangeLabel": "Winter range (estimated)",
     "chargingCostAcLabel": "Cost at a public AC charger",
     "chargingCostDcLabel": "Cost at a public DC charger",
-    "chargingCostDisclaimer": "Estimate for a full charge from 0% at public chargers, using December 2026 prices. Charging losses and per-minute fees not included. Home charging is usually cheaper.",
+    "chargingCostDisclaimer": "Estimate for a full charge from 0% at public chargers, based on operator prices in EIPA as of December 2026. Prices vary by operator. Charging losses and per-minute fees not included. Home charging is usually cheaper.",
     "dataSourceLabel": "Data source: {source}",
     "originalSourceLink": "Original source",
     "lastImportedLabel": "Last imported: {date}",
