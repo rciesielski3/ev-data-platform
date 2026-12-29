@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   sampleEvenly,
   sampleLocations,
-  buildStationMapWhere,
   formatStationMapDto,
   groupStationMapDtos,
   MAP_GROUP_STATION_LIMIT,
@@ -67,44 +66,6 @@ describe("parseStationMapFilters", () => {
       }),
     ).toEqual({ province: "mazowieckie", minPowerKw: 150 });
     expect(parseStationMapFilters({ province: "p".repeat(100) }).province).toBeUndefined();
-  });
-});
-
-describe("buildStationMapWhere", () => {
-  it("builds province, connector, and minimum power filters", () => {
-    const where = buildStationMapWhere({
-      province: "Mazowieckie",
-      connector: "CCS2",
-      minPowerKw: 150,
-    });
-
-    expect(where).toEqual({
-      AND: [
-        {
-          province: {
-            equals: "Mazowieckie",
-            mode: "insensitive",
-          },
-        },
-        {
-          connectors: {
-            some: {
-              connectorType: {
-                equals: "CCS2",
-                mode: "insensitive",
-              },
-              powerKw: {
-                gte: 150,
-              },
-            },
-          },
-        },
-      ],
-    });
-  });
-
-  it("returns an empty where clause without filters", () => {
-    expect(buildStationMapWhere({})).toEqual({});
   });
 });
 

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { DATA_REVALIDATE_SECONDS } from "@/lib/db/cache-ttl";
 import Link from "next/link";
-import { unstable_cache } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -9,19 +7,15 @@ import Notice from "@/components/ui/Notice";
 import PageHeader from "@/components/ui/PageHeader";
 import StationMapFiltersClient from "@/app/map/station-map-filters-client";
 import StationMapClient from "@/app/map/station-map-client";
+import { buildMapOptions, resolveMapFilters, toMapStation } from "@/features/charging/map-filter-options";
+import { filterMapStations } from "@/features/charging/nearby-stations";
 import {
-  buildStationMapWhere,
   formatStationMapDto,
   groupStationMapDtos,
-  parseStationMapFilters,
+  sampleLocations,
   type StationMapParams,
 } from "@/features/charging/station-map";
-import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
-import { findSampledMapStations } from "@/lib/db/map-stations";
-import { prisma } from "@/lib/db/prisma";
-import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
-import { buildFallbackMapData } from "@/features/charging/fallback-stations";
-import { loadFallbackStations } from "@/lib/fallback/stations-snapshot";
+import { getStationIndex } from "@/lib/db/station-index";
 import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import AnimatedCount from "@/components/ui/CountUp";
@@ -40,56 +34,29 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 const MAP_STATION_LIMIT = 1000;
 
-const getMapData = unstable_cache(
-  async (filters: ReturnType<typeof parseStationMapFilters>) => {
-    const where = buildStationMapWhere(filters);
+const getMapData = async (params: StationMapParams) => {
+  const { stations } = await getStationIndex();
+  const options = buildMapOptions(stations);
+  const filters = resolveMapFilters(params, options);
+  const matching = filterMapStations(stations, filters);
+  const stationDtos = sampleLocations(matching, MAP_STATION_LIMIT).map((station) =>
+    formatStationMapDto(toMapStation(station)),
+  );
 
-    const [{ stations, total }, provinceOptions, connectorOptions] =
-      await Promise.all([
-        findSampledMapStations(where, MAP_STATION_LIMIT),
-        prisma.chargingStation.groupBy({
-          by: ["province"],
-          where: { province: { not: null } },
-        }).then(results =>
-          results
-            .map((r) => ({ province: r.province }))
-            .sort((a, b) => (a.province ?? "").localeCompare(b.province ?? ""))
-        ),
-        prisma.chargingConnector.groupBy({
-          by: ["connectorType"],
-        }).then(results =>
-          results
-            .map((r) => ({ connectorType: r.connectorType }))
-            .sort((a, b) => a.connectorType.localeCompare(b.connectorType))
-        ),
-      ]);
-
-    const stationDtos = stations.map(formatStationMapDto);
-
-    return {
-      stationDtos,
-      groups: groupStationMapDtos(stationDtos),
-      total,
-      provinceOptions: provinceOptions
-        .map((option) => option.province)
-        .filter((province): province is string => Boolean(province)),
-      connectorOptions,
-      isLimited: total > MAP_STATION_LIMIT,
-    };
-  },
-  ["map-station-data-v4"],
-  { revalidate: DATA_REVALIDATE_SECONDS },
-);
-
-const loadMapData = async (filters: ReturnType<typeof parseStationMapFilters>) => {
-  await throwIfBudgetPaused("all");
-  return getMapData(filters);
+  return {
+    filters,
+    options,
+    stationDtos,
+    groups: groupStationMapDtos(stationDtos),
+    total: matching.length,
+    isLimited: matching.length > MAP_STATION_LIMIT,
+  };
 };
 
 const MapPanelLoading = () => (
   <>
-    <div className="card mb-6 grid gap-4 !rounded-[2rem] !p-5 sm:!p-6 md:grid-cols-4">
-      {Array.from({ length: 4 }).map((_, index) => (
+    <div className="card mb-6 grid gap-4 !rounded-[2rem] !p-5 sm:!p-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
           className="h-12 animate-pulse rounded-xl bg-forest/10"
@@ -114,24 +81,15 @@ const MapPanelLoading = () => (
 const MapDataPanel = async ({ params }: { params: StationMapParams }) => {
   const t = await getTranslations("map");
 
-  const filters = parseStationMapFilters(params);
-  const data = await loadMapData(filters).catch(async (error: unknown) => {
-    if (!isDatabaseUnavailableError(error)) throw error;
-    console.warn("map: database unavailable, serving snapshot");
-    const snapshot = await loadFallbackStations();
-    return buildFallbackMapData(snapshot.stations, filters, MAP_STATION_LIMIT);
-  });
+  const data = await getMapData(params);
+  const { filters } = data;
 
   return (
     <>
       <StationMapFiltersClient
+        key={JSON.stringify(filters)}
         filters={filters}
-        provinceOptions={data.provinceOptions}
-        connectorOptions={data.connectorOptions
-          .map((option) => option.connectorType)
-          .filter((connectorType): connectorType is string =>
-            Boolean(connectorType),
-          )}
+        options={data.options}
       />
 
       <div>

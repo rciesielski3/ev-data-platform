@@ -21,6 +21,9 @@ vi.mock("@/lib/fallback/stations-snapshot", () => ({
         longitude: 20,
         operator: null,
         connectors: [{ connectorType: "Type 2", powerKw: 22 }],
+        province: "małopolskie",
+        city: "Kraków",
+        acceptedPaymentMethods: [],
       },
     ],
   }),
@@ -34,6 +37,8 @@ const row = {
   longitude: 21,
   operator: null,
   connectors: [{ connectorType: "CCS2", powerKw: 150 }],
+  province: "mazowieckie",
+  acceptedPaymentMethods: ["PAYMENT_CARD"],
 };
 
 describe("GET /api/stations/nearby-index", () => {

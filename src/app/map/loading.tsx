@@ -11,8 +11,8 @@ const MapLoading = async () => {
         title={t("title")}
         description={t("description")}
       />
-      <div className="card mb-6 grid gap-4 !rounded-[2rem] !p-5 sm:!p-6 md:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
+      <div className="card mb-6 grid gap-4 !rounded-[2rem] !p-5 sm:!p-6 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, index) => (
           <div
             key={index}
             className="h-12 animate-pulse rounded-xl bg-forest/10"

@@ -1,9 +1,8 @@
-import type { Prisma } from "@prisma/client";
-
 import {
   formatConnectorLabel,
   getMaxPlausiblePowerKw,
 } from "@/features/charging/connectors";
+import type { PaymentFilter } from "@/features/charging/nearby-stations";
 import {
   classifyGroupPower,
   type StationPowerClass,
@@ -19,12 +18,16 @@ export type StationMapParams = {
   province?: string | string[];
   connector?: string | string[];
   minPowerKw?: string | string[];
+  operator?: string | string[];
+  payment?: string | string[];
 };
 
 export type StationMapFilters = {
   province?: string;
   connector?: string;
   minPowerKw?: number;
+  operator?: string;
+  payment?: PaymentFilter;
 };
 
 export type StationMapInput = {
@@ -150,43 +153,6 @@ export const parseStationMapFilters = (
   connector: cleanConnectorFilter(params.connector),
   minPowerKw: parseMinPowerKw(params.minPowerKw),
 });
-
-export const buildStationMapWhere = (
-  filters: StationMapFilters,
-): Prisma.ChargingStationWhereInput => {
-  const and: Prisma.ChargingStationWhereInput[] = [];
-
-  if (filters.province) {
-    and.push({
-      province: {
-        equals: filters.province,
-        mode: "insensitive",
-      },
-    });
-  }
-
-  if (filters.connector || filters.minPowerKw) {
-    and.push({
-      connectors: {
-        some: {
-          ...(filters.connector
-            ? {
-                connectorType: {
-                  equals: filters.connector,
-                  mode: "insensitive",
-                },
-              }
-            : {}),
-          ...(filters.minPowerKw
-            ? { powerKw: { gte: filters.minPowerKw } }
-            : {}),
-        },
-      },
-    });
-  }
-
-  return and.length > 0 ? { AND: and } : {};
-};
 
 export const formatStationMapDto = (station: StationMapInput) => ({
   id: station.id,

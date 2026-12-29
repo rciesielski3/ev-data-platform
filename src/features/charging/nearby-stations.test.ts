@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  filterMapStations,
   findNearestStations,
   groupByPosition,
   packStations,
@@ -16,7 +17,7 @@ const station = (
   id: string,
   latitude: number,
   connectors: NearbyStation["connectors"] = [["CCS2", 50]],
-): NearbyStation => ({ id, name: id, latitude, longitude: 21.0122, operator: "Op", connectors });
+): NearbyStation => ({ id, name: id, latitude, longitude: 21.0122, operator: "Op", connectors, province: "mazowieckie", payments: 0 });
 
 describe("findNearestStations", () => {
   it("returns stations nearest first with straight-line distance and max power", () => {
@@ -103,6 +104,8 @@ describe("toNearbyStation", () => {
     longitude: 21,
     operator: { name: "City Energy", normalizedName: "city energy" },
     connectors: [{ connectorType: "CCS2", powerKw: 50 }],
+    province: "mazowieckie",
+    acceptedPaymentMethods: [],
   };
 
   it("keeps only the fields the browser needs, falling back to the station code", () => {
@@ -113,6 +116,8 @@ describe("toNearbyStation", () => {
       longitude: 21,
       operator: "City Energy",
       connectors: [["CCS2", 50]],
+      province: "mazowieckie",
+      payments: 0,
     });
   });
 
@@ -124,5 +129,40 @@ describe("toNearbyStation", () => {
 
   it("uses the shared fallback label when there is no name or code", () => {
     expect(toNearbyStation({ ...source, externalCode: null }).name).toBe("Charging station");
+  });
+});
+
+describe("operator and payment filters", () => {
+  const card = { ...station("card", 52.23), operator: "Orlen", payments: 1 };
+  const online = { ...station("online", 52.24), operator: "Ionity", payments: 2, province: "śląskie" };
+
+  it("filters the map by operator, payment and province together", () => {
+    expect(filterMapStations([card, online], { operator: "Orlen", payment: "card" })).toEqual([card]);
+    expect(filterMapStations([card, online], { payment: "online", province: "Śląskie" })).toEqual([online]);
+    expect(filterMapStations([card, online], { operator: "Orlen", payment: "online" })).toEqual([]);
+  });
+
+  it("applies them to the nearest search without claiming the user is far away", () => {
+    const { results, isFar } = searchNearby([card, online], origin, { operator: "Ionity", payment: "online" });
+
+    expect(isFar).toBe(false);
+    expect(results.map((item) => item.id)).toEqual(["online"]);
+  });
+
+  it("encodes the province and payment methods of a station", () => {
+    const result = toNearbyStation({
+      id: "1",
+      name: "A",
+      externalCode: null,
+      latitude: 52,
+      longitude: 21,
+      province: "mazowieckie",
+      acceptedPaymentMethods: ["PAYMENT_CARD", "ONLINE_PAYMENT", "CASH"],
+      operator: null,
+      connectors: [{ connectorType: "Type 2", powerKw: 22 }, { connectorType: "CCS2", powerKw: 150 }],
+    });
+
+    expect(result).toMatchObject({ province: "mazowieckie", payments: 3, connectors: [["CCS2", 150], ["Type 2", 22]] });
+    expect(unpackStations(packStations([result]))).toEqual([result]);
   });
 });
