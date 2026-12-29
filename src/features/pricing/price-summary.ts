@@ -36,7 +36,8 @@ export type PriceSummary = {
 
 const MIN_PRICE = 0.5;
 const MAX_PRICE = 6;
-const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
+const DEFAULT_MAX_AGE_DAYS = 365;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const AC_MAX_KW = 22;
 const MIN_GROUP_POINTS = 5;
 
@@ -70,7 +71,10 @@ const getNewestEntries = (
 ) => {
   const entries = (prices ?? [])
     .filter((entry) => entry.unit === unit)
-    .map((entry) => ({ value: Number(entry.price), time: Date.parse(entry.ts) }))
+    .map((entry) => ({
+      value: Number(entry.price),
+      time: Date.parse(entry.ts),
+    }))
     .filter((entry) => Number.isFinite(entry.time));
 
   const newest = entries.reduce((max, entry) => Math.max(max, entry.time), 0);
@@ -78,18 +82,16 @@ const getNewestEntries = (
   return entries.filter((entry) => entry.time === newest);
 };
 
-const isStale = (time: number, now: Date) => now.getTime() - time > MAX_AGE_MS;
-
 const medianOf = (values: number[]) => percentile(sortNumbers(values), 0.5);
 
 const resolvePointPrice = (
   prices: EipaDynamicPoint["prices"],
-  now: Date,
+  oldestTime: number,
 ): number | keyof PriceSummary["droppedPoints"] => {
   const entries = getNewestEntries(prices, "kWh");
 
   if (entries.length === 0) return "noKwhPrice";
-  if (isStale(entries[0].time, now)) return "stale";
+  if (entries[0].time < oldestTime) return "stale";
 
   const values = entries
     .map((entry) => entry.value)
@@ -100,10 +102,10 @@ const resolvePointPrice = (
 
 const resolvePointMinutePrice = (
   prices: EipaDynamicPoint["prices"],
-  now: Date,
+  oldestTime: number,
 ) => {
   const values = getNewestEntries(prices, "min")
-    .filter((entry) => !isStale(entry.time, now))
+    .filter((entry) => entry.time >= oldestTime)
     .map((entry) => entry.value)
     .filter((value) => Number.isFinite(value) && value > 0);
 
@@ -162,7 +164,10 @@ export const buildPriceSummary = (input: {
   stations: EipaStation[];
   pools: EipaPool[];
   now: Date;
+  maxAgeDays?: number;
 }): PriceSummary => {
+  const oldestTime =
+    input.now.getTime() - (input.maxAgeDays ?? DEFAULT_MAX_AGE_DAYS) * DAY_MS;
   const pointsById = new Map(input.points.map((point) => [point.id, point]));
   const stationsById = new Map(
     input.stations.map((station) => [station.id, station]),
@@ -183,7 +188,7 @@ export const buildPriceSummary = (input: {
 
     if (!point || station?.type !== "E") continue;
 
-    const price = resolvePointPrice(prices, input.now);
+    const price = resolvePointPrice(prices, oldestTime);
 
     if (typeof price !== "number") {
       droppedPoints[price] += 1;
@@ -192,7 +197,7 @@ export const buildPriceSummary = (input: {
 
     all.push(price);
 
-    const minutePrice = resolvePointMinutePrice(prices, input.now);
+    const minutePrice = resolvePointMinutePrice(prices, oldestTime);
 
     if (minutePrice !== null) perMinute.push(minutePrice);
 

@@ -31,7 +31,7 @@ type Spec = {
   extraInterfaceId?: number;
 };
 
-const summarize = (specs: Spec[]) => {
+const summarize = (specs: Spec[], maxAgeDays?: number) => {
   const dynamic: EipaDynamicPoint[] = [];
   const points: EipaPoint[] = [];
   const stations: EipaStation[] = [];
@@ -97,7 +97,14 @@ const summarize = (specs: Spec[]) => {
     });
   });
 
-  return buildPriceSummary({ dynamic, points, stations, pools, now: NOW });
+  return buildPriceSummary({
+    dynamic,
+    points,
+    stations,
+    pools,
+    now: NOW,
+    maxAgeDays,
+  });
 };
 
 describe("buildPriceSummary", () => {
@@ -144,7 +151,10 @@ describe("buildPriceSummary", () => {
   });
 
   it("ignores m3, kg, min and missing units", () => {
-    const missingUnit = { ...price("3.00"), unit: undefined } as unknown as Price;
+    const missingUnit = {
+      ...price("3.00"),
+      unit: undefined,
+    } as unknown as Price;
     const newer = "2026-12-20T10:00:00+01:00";
     const summary = summarize([
       {
@@ -197,6 +207,21 @@ describe("buildPriceSummary", () => {
 
     expect(summary.overall).toMatchObject({ points: 1, median: 3 });
     expect(summary.droppedPoints.stale).toBe(1);
+  });
+
+  it("applies a shorter age limit to both kWh and per-minute prices", () => {
+    const old = "2026-08-01T10:00:00+02:00";
+    const specs = [
+      { prices: [price("2.00"), price("0.40", old, "min")] },
+      { prices: [price("3.00", old)] },
+    ];
+
+    const recent = summarize(specs, 90);
+
+    expect(recent.overall).toMatchObject({ points: 1, median: 2 });
+    expect(recent.droppedPoints.stale).toBe(1);
+    expect(recent.perMinute).toBeNull();
+    expect(summarize(specs).overall?.points).toBe(2);
   });
 
   it("classifies 22 kW as ac, 23 as dc, 150 as hpc", () => {
