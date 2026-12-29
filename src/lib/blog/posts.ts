@@ -581,9 +581,9 @@ For detailed information about charging infrastructure, regional coverage, and o
   },
   {
     slug: "ev-charging-speed",
-    title: "How Long Does It Take to Charge an EV?",
-    excerpt: "Complete guide to charging times for different chargers, models, and weather conditions.",
-    keywords: ["charging time EV", "how long to charge", "charging speed"],
+    title: "How Long Does It Take to Charge an Electric Car?",
+    excerpt: "How long does EV charging take? Estimated times for home, AC and DC chargers on a 60 kWh battery, plus a simple formula to work out your own time.",
+    keywords: ["how long does it take to charge an electric car","EV charging time","how long does EV charging take","how much does an EV charge","charging speed"],
     date: "2026-10-18",
     author: "EVSource Team",
     content: `# How Long Does Charging Take?\n\n## Times for Popular Models\n\n### Home charging (3.7 kW)\nDepends on battery size; the car is full by morning\n\n### Public AC (11-22 kW)\nA few hours depending on pow...`, // See messages/en.json for full content
