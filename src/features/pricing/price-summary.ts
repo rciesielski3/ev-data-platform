@@ -8,9 +8,9 @@ import type {
   EipaStation,
 } from "@/lib/sources/eipa/types";
 
-export type PowerClass = "ac" | "dc" | "hpc";
+type PowerClass = "ac" | "dc" | "hpc";
 
-export type PriceStat = {
+type PriceStat = {
   points: number;
   median: number;
   p10: number;
