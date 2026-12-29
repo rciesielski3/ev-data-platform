@@ -42,6 +42,18 @@ describe("GET /api/snapshots", () => {
     expect(body[0].totalStationCount).toBe(100);
   });
 
+  it("leaves per-operator stats out of the list to keep the response small", async () => {
+    mockPrisma.dailySnapshot.findMany = vi
+      .fn()
+      .mockResolvedValue([snapshotRow({ operatorStats: undefined })]);
+
+    const response = await GET(new Request("https://example.com/api/snapshots"));
+    const [item] = await response.json();
+
+    expect(item).not.toHaveProperty("operatorStats");
+    expect(item.provinceMetrics).toEqual([]);
+  });
+
   it("passes the parsed from/to range to the query", async () => {
     await GET(
       new Request(
@@ -57,7 +69,7 @@ describe("GET /api/snapshots", () => {
         },
       },
       orderBy: { snapshotDate: "asc" },
-      omit: { precomputedStats: true },
+      omit: { precomputedStats: true, operatorStats: true },
     });
   });
 

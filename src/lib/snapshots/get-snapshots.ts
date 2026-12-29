@@ -9,6 +9,7 @@ import type { SnapshotDateRange } from "@/lib/snapshots/snapshot-date";
 const DATE_KEYS = ["snapshotDate", "capturedAt"] as const;
 const cacheOptions = { revalidate: DATA_REVALIDATE_SECONDS };
 
+// operatorStats is ~350 KB per day; it stays on the single-date queries only.
 const fetchSnapshotsInRange = unstable_cache(
   (from: string | null, to: string | null) =>
     prisma.dailySnapshot.findMany({
@@ -19,9 +20,9 @@ const fetchSnapshotsInRange = unstable_cache(
         },
       },
       orderBy: { snapshotDate: "asc" },
-      omit: { precomputedStats: true },
+      omit: { precomputedStats: true, operatorStats: true },
     }),
-  ["snapshots-in-range"],
+  ["snapshot-summaries-in-range"],
   cacheOptions,
 );
 
