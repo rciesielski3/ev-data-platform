@@ -8,7 +8,7 @@ export type TrendPoint = {
 };
 
 export const buildTrendPoints = (
-  snapshots: DailySnapshotDto[],
+  snapshots: (TrendPoint | DailySnapshotDto)[],
 ): TrendPoint[] =>
   [...snapshots]
     .sort((left, right) => left.date.localeCompare(right.date))

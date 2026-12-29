@@ -887,6 +887,7 @@
     "setupRequiredMessage": "Data is temporarily unavailable. Please try again later.",
     "range30d": "Last 30 days",
     "range90d": "Last 90 days",
+    "rangeAll": "Since start",
     "chartTitle": "Growth over time",
     "chartSubtitle": "Total stations, HPC stations, and connectors by snapshot date.",
     "totalStationCountLabel": "Total stations",
