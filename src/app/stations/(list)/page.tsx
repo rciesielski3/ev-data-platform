@@ -63,16 +63,16 @@ export const generateMetadata = async ({
 
   if (isFilteredView(filters)) {
     return {
-      title: t("title") || "Stacje ładowania EV: szukaj według miasta i mocy | EVSource",
-      description: t("description") || "Znajdź stacje ładowania EV w Polsce. Filtruj według miasta, operatora i mocy ładowania, a wyniki przeglądaj na czytelnej liście z danych EIPA/UDT.",
+      title: t("metaTitle"),
+      description: t("metaDescription"),
       alternates: { canonical: "/stations" },
       robots: { index: false, follow: true },
     };
   }
 
   return {
-    title: t("title") || "Stacje ładowania EV: szukaj według miasta i mocy | EVSource",
-    description: t("description") || "Znajdź stacje ładowania EV w Polsce. Filtruj według miasta, operatora i mocy ładowania, a wyniki przeglądaj na czytelnej liście z danych EIPA/UDT.",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
     alternates: { canonical: "/stations" },
   };
 };
