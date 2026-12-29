@@ -1,5 +1,6 @@
 {
   "common": {
+    "navigateLabel": "Nawiguj",
     "setupRequiredTitle": "Dane chwilowo niedostępne",
     "unavailableBody": "Dane są chwilowo niedostępne. Spróbuj ponownie później.",
     "retry": "Spróbuj ponownie",
@@ -114,12 +115,13 @@
     "b2bCtaBody": "Raport porównawczy oparty na pełnym pokryciu rynku albo wyróżnione miejsce na liście operatorów - porozmawiajmy o Twoich potrzebach.",
     "b2bCtaButton": "Skontaktuj się",
     "chargingCardTitle": "Sprawdź czas ładowania dla Twojego modelu",
-    "chargingCardDescription": "Porównaj pojazdy elektryczne i dowiedz się, jak długo trwa ich ładowanie na różnych typach złączy.",
+    "chargingCardDescription": "Sprawdź zasięg, baterię i moc ładowania samochodów elektrycznych oraz szacunkowy koszt ładowania.",
     "snapshotAsOf": "Dane awaryjne z {date}. Baza danych jest chwilowo niedostępna."
   },
   "vehicles": {
-    "title": "Porównaj Modele Pojazdów Elektrycznych - evsource.pl",
-    "description": "Porównaj 2000+ modeli pojazdów elektrycznych. Zasięg, pojemność baterii, czas ładowania, ceny i specyfikacje.",
+    "title": "Samochody elektryczne - zasięg, bateria, ładowanie - evsource.pl",
+    "heading": "Samochody elektryczne",
+    "description": "Katalog modeli elektrycznych: zasięg, pojemność baterii, moc ładowania, dane techniczne i szacunkowy koszt ładowania.",
     "descriptionWithCount": "Przeglądaj {count} pojazdów elektrycznych w naszej bazie danych.",
     "activeFilter": "Aktywny filtr",
     "availableVehicles": "Dostępne pojazdy",
@@ -580,6 +582,25 @@
     "unknownExplanation": "Brak daty potwierdzenia danych dla tej stacji."
   },
   "map": {
+    "nearby": {
+      "button": "Blisko mnie",
+      "showAll": "Pokaż całą Polskę",
+      "title": "Najbliższe stacje",
+      "yourPosition": "Twoja pozycja",
+      "locating": "Ustalam Twoją lokalizację...",
+      "distance": "{km, number} km w linii prostej",
+      "found": "{count, plural, one {Pokazuję # najbliższą stację.} few {Pokazuję # najbliższe stacje.} many {Pokazuję # najbliższych stacji.} other {Pokazuję # najbliższych stacji.}}",
+      "provinceIgnored": "Filtr województwa nie jest tu stosowany.",
+      "noResults": "Brak stacji spełniających filtry złącza i mocy.",
+      "farFromPoland": "Jesteś ponad 100 km od najbliższej stacji w Polsce, więc nie pokazuję listy najbliższych.",
+      "errors": {
+        "unsupported": "Ta przeglądarka nie udostępnia lokalizacji.",
+        "denied": "Brak zgody na lokalizację. Możesz ją włączyć w ustawieniach przeglądarki.",
+        "unavailable": "Nie udało się ustalić lokalizacji.",
+        "timeout": "Ustalanie lokalizacji trwa zbyt długo. Spróbuj ponownie.",
+        "fetch": "Nie udało się pobrać listy stacji. Spróbuj ponownie."
+      }
+    },
     "title": "Interaktywna mapa stacji ładowania w Polsce",
     "description": "Mapa stacji ładowania samochodów elektrycznych w Polsce oparta na rejestrze EIPA/UDT. Przeglądaj stacje na mapie, filtruj je i sprawdź operatora oraz złącza.",
     "metaTitle": "Mapa stacji ładowania w Polsce - interaktywna | EVSource",
@@ -909,6 +930,8 @@
     "body": "Dane trendów infrastruktury są tymczasowo niedostępne. Spróbuj ponownie lub sprawdź, czy importy stacji ładowania się zakończyły."
   },
   "privacy": {
+    "dataCollectedLocationTitle": "Lokalizacja",
+    "dataCollectedLocationBody": "Gdy użyjesz przycisku \"Blisko mnie\", przeglądarka za Twoją zgodą odczytuje Twoją pozycję, a najbliższe stacje są wyliczane na Twoim urządzeniu. Lokalizacji nie wysyłamy na nasz serwer i jej nie zapisujemy. Wyświetlenie mapy pobiera kafelki z OpenStreetMap dla oglądanego obszaru, a przycisk \"Nawiguj\" przekazuje do Google Maps współrzędne wybranej stacji.",
     "title": "Polityka prywatności",
     "description": "Jakie dane zbieramy na evsource.pl, w jakim celu i jak się z nami skontaktować w ich sprawie.",
     "updatedLabel": "Ostatnia aktualizacja: {date}",

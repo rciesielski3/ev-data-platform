@@ -220,6 +220,11 @@ body {
   font-size: 0.8rem;
 }
 
+.station-map-popup-link {
+  display: block;
+  margin-top: 8px;
+}
+
 .station-map-popup h3 {
   margin: 0.25rem 0 0.75rem;
   color: var(--foreground);

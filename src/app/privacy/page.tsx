@@ -14,7 +14,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-const UPDATED_DATE = "2026-12-25";
+const UPDATED_DATE = "2026-12-29";
 
 const PrivacyPage = async () => {
   const t = await getTranslations("privacy");
@@ -25,6 +25,7 @@ const PrivacyPage = async () => {
     { key: "dataCollectedCookie", title: t("dataCollectedCookieTitle"), body: t("dataCollectedCookieBody") },
     { key: "dataCollectedAnalytics", title: t("dataCollectedAnalyticsTitle"), body: t("dataCollectedAnalyticsBody") },
     { key: "dataCollectedGa", title: t("dataCollectedGaTitle"), body: t("dataCollectedGaBody") },
+    { key: "dataCollectedLocation", title: t("dataCollectedLocationTitle"), body: t("dataCollectedLocationBody") },
     { key: "legalBasis", title: t("legalBasisTitle"), body: t("legalBasisBody") },
     { key: "retention", title: t("retentionTitle"), body: t("retentionBody") },
     { key: "rights", title: t("rightsTitle"), body: t("rightsBody") },

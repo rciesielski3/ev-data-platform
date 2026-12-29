@@ -219,20 +219,21 @@ export type StationDetails = ReturnType<typeof buildStationDetails>;
 
 const displayValue = (value: string | null | undefined) => value?.trim() || UNKNOWN;
 
-export const buildOpenStreetMapHref = (latitude: number, longitude: number) => {
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    latitude < -90 ||
-    latitude > 90 ||
-    longitude < -180 ||
-    longitude > 180
-  ) {
-    return null;
-  }
+const hasValidCoordinates = (latitude: number, longitude: number) =>
+  Number.isFinite(latitude) &&
+  Number.isFinite(longitude) &&
+  Math.abs(latitude) <= 90 &&
+  Math.abs(longitude) <= 180;
 
-  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`;
-};
+export const buildOpenStreetMapHref = (latitude: number, longitude: number) =>
+  hasValidCoordinates(latitude, longitude)
+    ? `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`
+    : null;
+
+export const buildNavigationHref = (latitude: number, longitude: number) =>
+  hasValidCoordinates(latitude, longitude)
+    ? `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`
+    : null;
 
 const firstDisplayValue = (...values: Array<string | null | undefined>) => {
   for (const value of values) {

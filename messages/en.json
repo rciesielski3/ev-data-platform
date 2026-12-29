@@ -1,5 +1,6 @@
 {
   "common": {
+    "navigateLabel": "Navigate",
     "setupRequiredTitle": "Data temporarily unavailable",
     "unavailableBody": "Data is temporarily unavailable. Please try again later.",
     "retry": "Retry",
@@ -114,12 +115,13 @@
     "b2bCtaBody": "A benchmark report built on full market coverage, or a featured spot in the operator listing - let's talk about what you need.",
     "b2bCtaButton": "Get in touch",
     "chargingCardTitle": "Check Charging Time for Your Model",
-    "chargingCardDescription": "Compare electric vehicles and learn how long their charging takes on different connector types.",
+    "chargingCardDescription": "Check the range, battery and charging power of electric vehicles, plus the estimated charging cost.",
     "snapshotAsOf": "Fallback data from {date}. The database is temporarily unavailable."
   },
   "vehicles": {
-    "title": "Compare Electric Vehicle Models - evsource.pl",
-    "description": "Compare 2000+ electric vehicle models. Range, battery capacity, charging time, prices and specifications for all available EVs.",
+    "title": "Electric vehicles - range, battery, charging - evsource.pl",
+    "heading": "Electric vehicles",
+    "description": "Electric vehicle catalogue: range, battery capacity, charging power, technical specs and estimated charging cost.",
     "descriptionWithCount": "Browse {count} electric vehicles in our database.",
     "activeFilter": "Active filter",
     "availableVehicles": "Available vehicles",
@@ -580,6 +582,25 @@
     "unknownExplanation": "No data-confirmation date is available for this station."
   },
   "map": {
+    "nearby": {
+      "button": "Near me",
+      "showAll": "Show all of Poland",
+      "title": "Nearest stations",
+      "yourPosition": "Your position",
+      "locating": "Finding your location...",
+      "distance": "{km, number} km in a straight line",
+      "found": "{count, plural, one {Showing the # nearest station.} other {Showing the # nearest stations.}}",
+      "provinceIgnored": "The province filter is not applied here.",
+      "noResults": "No stations match the connector and power filters.",
+      "farFromPoland": "You are more than 100 km from the nearest station in Poland, so no nearby list is shown.",
+      "errors": {
+        "unsupported": "This browser does not provide a location.",
+        "denied": "Location access was denied. You can allow it in your browser settings.",
+        "unavailable": "Your location could not be determined.",
+        "timeout": "Finding your location is taking too long. Try again.",
+        "fetch": "The station list could not be loaded. Try again."
+      }
+    },
     "title": "Interactive Map of EV Charging Stations in Poland",
     "description": "Interactive map of electric car charging stations in Poland based on the EIPA/UDT register. Browse stations, apply filters, and check operator and connectors.",
     "metaTitle": "Interactive Map of EV Charging Stations in Poland | EVSource",
@@ -909,6 +930,8 @@
     "body": "Infrastructure trend data is temporarily unavailable. Try again, or check that the charging imports have completed."
   },
   "privacy": {
+    "dataCollectedLocationTitle": "Location",
+    "dataCollectedLocationBody": "When you use the \"Near me\" button, your browser reads your position with your permission and the nearest stations are worked out on your device. We do not send your location to our server and we do not store it. Showing the map downloads OpenStreetMap tiles for the area in view, and the \"Navigate\" button passes the coordinates of the chosen station to Google Maps.",
     "title": "Privacy policy",
     "description": "What data evsource.pl collects, why, and how to reach us about it.",
     "updatedLabel": "Last updated: {date}",
