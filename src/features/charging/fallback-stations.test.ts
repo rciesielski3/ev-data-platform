@@ -145,7 +145,9 @@ describe("fallback location filter with a full province name", () => {
 describe("buildFallbackMapData above the limit", () => {
   it("shows markers for provinces at the end of the alphabet", () => {
     const many = ["dolnośląskie", "mazowieckie", "zachodniopomorskie"].flatMap((province) =>
-      [1, 2, 3, 4].map((index) => station({ id: `${province}-${index}`, province })),
+      [1, 2, 3, 4].map((index) =>
+        station({ id: `${province}-${index}`, province, latitude: 50 + index / 10, longitude: 17 + province.length / 10 }),
+      ),
     );
 
     const data = buildFallbackMapData(many, {}, 3);

@@ -620,7 +620,7 @@
     "summary": "Wyświetlono {shown} z {total} stacji. Liczba znaczników na mapie: {markers}.",
     "viewDetailsLink": "Zobacz szczegóły",
     "limitedTitle": "Limit wyników",
-    "limitedDescription": "Mapa pokazuje maksymalnie {limit} stacji. Zawęź filtry, aby uzyskać bardziej precyzyjne wyniki.",
+    "limitedDescription": "Mapa pokazuje do {limit} stacji rozłożonych po wszystkich wynikach. Zawęź filtry, aby zobaczyć wszystkie.",
     "totalStations": "Łącznie stacji",
     "displayedStations": "Wyświetlone stacje",
     "mapMarkers": "Znaczniki na mapie",

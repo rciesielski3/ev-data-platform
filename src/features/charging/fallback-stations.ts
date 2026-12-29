@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
 import type { StationMapFilters } from "@/features/charging/station-map";
-import { formatStationMapDto, groupStationMapDtos, sampleEvenly } from "@/features/charging/station-map";
+import { formatStationMapDto, groupStationMapDtos, sampleLocations } from "@/features/charging/station-map";
 import { buildOperatorFilterOptions, findExactProvince, type StationSearchFilters } from "@/features/charging/station-search";
 import { DATA_SOURCES } from "@/lib/sources/constants";
 
@@ -192,7 +192,7 @@ export const buildFallbackMapData = (
         compareNullableText(a.province, b.province) || compareNullableText(a.city, b.city) || compareNullableText(a.name, b.name),
     );
 
-  const stationDtos = sampleEvenly(matching, limit).map(formatStationMapDto);
+  const stationDtos = sampleLocations(matching, limit).map(formatStationMapDto);
 
   return {
     stationDtos,

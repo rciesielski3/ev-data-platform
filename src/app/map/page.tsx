@@ -14,10 +14,10 @@ import {
   formatStationMapDto,
   groupStationMapDtos,
   parseStationMapFilters,
-  sampleEvenly,
   type StationMapParams,
 } from "@/features/charging/station-map";
 import { throwIfBudgetPaused } from "@/lib/budget/budget-level";
+import { findSampledMapStations } from "@/lib/db/map-stations";
 import { prisma } from "@/lib/db/prisma";
 import { isDatabaseUnavailableError } from "@/lib/db/database-unavailable";
 import { buildFallbackMapData } from "@/features/charging/fallback-stations";
@@ -44,42 +44,9 @@ const getMapData = unstable_cache(
   async (filters: ReturnType<typeof parseStationMapFilters>) => {
     const where = buildStationMapWhere(filters);
 
-    const orderBy = [
-      { province: "asc" as const },
-      { city: "asc" as const },
-      { name: "asc" as const },
-      { updatedAt: "desc" as const },
-    ];
-    const matching = await prisma.chargingStation.findMany({ where, select: { id: true }, orderBy });
-    const sampledIds = sampleEvenly(matching, MAP_STATION_LIMIT).map(({ id }) => id);
-    const total = matching.length;
-
-    const [stations, provinceOptions, connectorOptions] =
+    const [{ stations, total }, provinceOptions, connectorOptions] =
       await Promise.all([
-        prisma.chargingStation.findMany({
-          where: { id: { in: sampledIds } },
-          select: {
-            id: true,
-            name: true,
-            latitude: true,
-            longitude: true,
-            province: true,
-            operator: {
-              select: {
-                name: true,
-                normalizedName: true,
-              },
-            },
-            connectors: {
-              select: {
-                connectorType: true,
-                powerKw: true,
-              },
-              orderBy: [{ powerKw: "desc" }, { connectorType: "asc" }],
-            },
-          },
-          orderBy,
-        }),
+        findSampledMapStations(where, MAP_STATION_LIMIT),
         prisma.chargingStation.groupBy({
           by: ["province"],
           where: { province: { not: null } },
@@ -107,7 +74,7 @@ const getMapData = unstable_cache(
         .map((option) => option.province)
         .filter((province): province is string => Boolean(province)),
       connectorOptions,
-      isLimited: total > stationDtos.length,
+      isLimited: total > MAP_STATION_LIMIT,
     };
   },
   ["map-station-data-v4"],

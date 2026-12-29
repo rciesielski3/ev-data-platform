@@ -620,7 +620,7 @@
     "summary": "Showing {shown} of {total} {total, plural, one {station} other {stations}} across {markers} {markers, plural, one {map marker} other {map markers}}.",
     "viewDetailsLink": "View details",
     "limitedTitle": "Result limit reached",
-    "limitedDescription": "The map displays up to {limit} stations. Narrow the filters to see more precise results.",
+    "limitedDescription": "The map shows up to {limit} stations spread across all results. Narrow the filters to see all of them.",
     "totalStations": "Total stations",
     "displayedStations": "Displayed stations",
     "mapMarkers": "Map markers",
