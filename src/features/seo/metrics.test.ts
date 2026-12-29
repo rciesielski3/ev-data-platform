@@ -122,6 +122,11 @@ describe('SEO Metrics', () => {
       expect(formatMetric(999)).toBe('999');
       expect(formatMetric(0)).toBe('0');
     });
+
+    it('should round fractional values to one decimal', () => {
+      expect(formatMetric(2.044077134986226)).toBe('2');
+      expect(formatMetric(12.36)).toBe('12.4');
+    });
   });
 
   describe('calculateKeywordPreviousPosition', () => {
