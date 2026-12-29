@@ -1264,6 +1264,21 @@
       "impressions": "Impressions",
       "empty": "No daily data available yet."
     },
+    "pages": {
+      "title": "Pages (last 28 days)",
+      "page": "Page",
+      "topQuery": "Top query",
+      "clicks": "Clicks",
+      "impressions": "Impressions",
+      "position": "Position",
+      "empty": "No page data available yet."
+    },
+    "competingPages": {
+      "title": "Competing pages",
+      "query": "Query",
+      "pages": "Pages",
+      "empty": "No competing pages found."
+    },
     "topKeywords": {
       "title": "Top 10 Keywords by Clicks"
     },

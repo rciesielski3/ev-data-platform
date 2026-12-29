@@ -1264,6 +1264,21 @@
       "impressions": "Wyświetlenia",
       "empty": "Brak danych dziennych."
     },
+    "pages": {
+      "title": "Strony (ostatnie 28 dni)",
+      "page": "Strona",
+      "topQuery": "Główne zapytanie",
+      "clicks": "Kliknięcia",
+      "impressions": "Wyświetlenia",
+      "position": "Pozycja",
+      "empty": "Brak danych o stronach."
+    },
+    "competingPages": {
+      "title": "Konkurujące strony",
+      "query": "Zapytanie",
+      "pages": "Strony",
+      "empty": "Nie znaleziono konkurujących stron."
+    },
     "topKeywords": {
       "title": "Top 10 słów kluczowych po kliknięciach"
     },
