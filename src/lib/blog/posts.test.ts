@@ -10,8 +10,8 @@ import enMessages from "../../../messages/en.json";
 import plMessages from "../../../messages/pl.json";
 
 describe("blog/posts", () => {
-  it("should have 14 blog posts", () => {
-    expect(blogPosts).toHaveLength(14);
+  it("should have 15 blog posts", () => {
+    expect(blogPosts).toHaveLength(15);
   });
 
   it("should have all required blog post fields", () => {
@@ -42,7 +42,7 @@ describe("blog/posts", () => {
 
   it("should return all blog slugs", () => {
     const slugs = getAllBlogSlugs();
-    expect(slugs).toHaveLength(14);
+    expect(slugs).toHaveLength(15);
     // Original posts
     expect(slugs).toContain("charging-network-comparison");
     expect(slugs).toContain("ev-adoption-by-region");
@@ -59,7 +59,7 @@ describe("blog/posts", () => {
 
   it("should sort blog posts by date descending", () => {
     const sorted = getBlogPostsSorted();
-    expect(sorted[0].date).toBe("2026-11-29"); // Latest post (ev-charging-connectors)
+    expect(sorted[0].date).toBe("2027-01-02"); // Latest post (hpc-charging-growth-poland)
     expect(sorted[sorted.length - 1].date).toBe("2026-07-28"); // Oldest (fleet-operator-guide)
   });
 

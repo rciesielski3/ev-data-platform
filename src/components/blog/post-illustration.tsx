@@ -528,6 +528,24 @@ const ConnectorsScene = () => (
   </>
 );
 
+const GrowthScene = () => (
+  <>
+    {[70, 110, 160, 220].map((height, i) => (
+      <rect
+        key={height}
+        x={150 + i * 80}
+        y={250 - height}
+        width="52"
+        height={height}
+        rx="10"
+        fill={i === 3 ? COLORS.sun : COLORS.cream}
+        opacity={i === 3 ? 1 : 0.35 + i * 0.15}
+      />
+    ))}
+    <Bolt x={412} y={-6} s={0.35} />
+  </>
+);
+
 const DefaultScene = () => (
   <>
     <circle cx="300" cy="140" r="96" fill={COLORS.cream} opacity=".12" />
@@ -548,6 +566,7 @@ const SCENES: Record<string, () => ReactNode> = {
   "tesla-supercharger-vs-others": SuperchargerScene,
   "choosing-charging-network": ChooseScene,
   "ev-charging-connectors": ConnectorsScene,
+  "hpc-charging-growth-poland": GrowthScene,
   "charging-network-comparison": NetworkScene,
   "ev-adoption-by-region": RegionScene,
   "fleet-operator-guide": FleetScene,
