@@ -19,8 +19,8 @@ describe("buildChargingCostEstimate", () => {
 
   it("computes AC and DC cost ranges for a realistic battery capacity", () => {
     expect(buildChargingCostEstimate(58)).toEqual({
-      acCostRangePln: [46, 110],
-      dcCostRangePln: [116, 203],
+      acCostRangePln: [102, 139],
+      dcCostRangePln: [136, 189],
     });
   });
 

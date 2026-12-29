@@ -138,8 +138,8 @@
     "batteryNetLabel": "Bateria netto",
     "dcChargeLabel": "Ładowanie DC",
     "drivetrainLabel": "Napęd",
-    "chargingCostLabel": "Koszt ładowania",
-    "chargingCostFromLabel": "od {price} zł",
+    "chargingCostLabel": "Koszt na publicznym AC",
+    "chargingCostFromLabel": "od ok. {price} zł",
     "sourceImported": "Źródło {source} / zaimportowano {date}"
   },
   "vehiclesError": {
@@ -160,9 +160,9 @@
     "systemPowerLabel": "Moc systemowa",
     "primaryConnectorLabel": "Główne złącze",
     "winterRangeLabel": "Zasięg zimowy (szacunkowo)",
-    "chargingCostAcLabel": "Szacunkowy koszt ładowania (AC)",
-    "chargingCostDcLabel": "Szacunkowy koszt ładowania (DC)",
-    "chargingCostDisclaimer": "Szacunkowo, za pełne naładowanie od 0%. Ceny różnią się między operatorami.",
+    "chargingCostAcLabel": "Koszt na publicznej ładowarce AC",
+    "chargingCostDcLabel": "Koszt na publicznej ładowarce DC",
+    "chargingCostDisclaimer": "Szacunkowo, za pełne naładowanie od 0% na publicznych ładowarkach, według cen operatorów w EIPA, stan na grudzień 2026. Ceny różnią się między operatorami. Bez strat ładowania i opłat za minutę. Ładowanie w domu jest zwykle tańsze.",
     "dataSourceLabel": "Źródło danych: {source}",
     "originalSourceLink": "Oryginalne źródło",
     "lastImportedLabel": "Ostatni import: {date}",
@@ -171,7 +171,7 @@
     "metaDescription": "Sprawdź {vehicleName}: {highlights}. Pełna specyfikacja techniczna, akumulator i osiągi ładowania.",
     "metaDescriptionFallback": "Sprawdź pełną specyfikację techniczną {vehicleName}: zasięg, akumulator, moc ładowania AC/DC i więcej.",
     "metaHighlightRange": "zasięg WLTP {rangeKm} km",
-    "metaHighlightCost": "koszt ładowania od {costFrom} zł"
+    "metaHighlightCost": "publiczne ładowanie AC od ok. {costFrom} zł"
   },
   "vehicleDetailError": {
     "title": "Nie udało się wczytać szczegółów pojazdu",

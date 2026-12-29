@@ -25,10 +25,10 @@ describe("buildVehicleSeoHighlights", () => {
         rangeWltpKm: null,
         chargingCost: { acCostRangePln: [40, 95], dcCostRangePln: [100, 175] },
       }),
-    ).toEqual([{ kind: "cost", costFromPln: 100 }]);
+    ).toEqual([{ kind: "cost", costFromPln: 40 }]);
   });
 
-  it("includes range before cost, using the DC range's lower bound", () => {
+  it("includes range before cost, using the lowest public price", () => {
     expect(
       buildVehicleSeoHighlights({
         rangeWltpKm: 400,
@@ -36,7 +36,7 @@ describe("buildVehicleSeoHighlights", () => {
       }),
     ).toEqual([
       { kind: "range", rangeKm: 400 },
-      { kind: "cost", costFromPln: 100 },
+      { kind: "cost", costFromPln: 40 },
     ]);
   });
 

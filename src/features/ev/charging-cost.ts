@@ -1,8 +1,8 @@
-// PLN/kWh bands as of mid-2026: AC public/home tariffs commonly span ~0.99-1.92 zl/kWh,
-// DC fast/rapid tariffs span ~1.49-3.59 zl/kWh across Polish CPOs (GreenWay, EkoEn, ChargeEuropa).
-// Ranges are intentionally wide rather than a single average, since per-operator pricing varies.
-const AC_TARIFF_PLN_PER_KWH: [number, number] = [0.8, 1.9];
-const DC_TARIFF_PLN_PER_KWH: [number, number] = [2.0, 3.5];
+// Public chargers only, PLN/kWh. EIPA prices read 2026-12-29, 10th-90th percentile per point
+// (newest kWh price, at most 365 days old, per-minute fees excluded). AC: 5,194 points.
+// DC: envelope of 22-150 kW (3,194 points, 2.35-3.25) and 150 kW+ (2,165 points, 2.45-3.25).
+const AC_TARIFF_PLN_PER_KWH: [number, number] = [1.75, 2.4];
+const DC_TARIFF_PLN_PER_KWH: [number, number] = [2.35, 3.25];
 
 // Real-world cold-weather range loss is widely reported in the 10-40% band depending on
 // temperature and driving conditions; 15-30% is the commonly cited "typical winter" range.

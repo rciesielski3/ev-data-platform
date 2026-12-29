@@ -138,8 +138,8 @@
     "batteryNetLabel": "Battery Net",
     "dcChargeLabel": "DC Charge",
     "drivetrainLabel": "Drivetrain",
-    "chargingCostLabel": "Charging cost",
-    "chargingCostFromLabel": "from {price} zł",
+    "chargingCostLabel": "Public AC cost",
+    "chargingCostFromLabel": "from about {price} zł",
     "sourceImported": "Source {source} / imported {date}"
   },
   "vehiclesError": {
@@ -160,9 +160,9 @@
     "systemPowerLabel": "System Power",
     "primaryConnectorLabel": "Primary Connector",
     "winterRangeLabel": "Winter range (estimated)",
-    "chargingCostAcLabel": "Estimated charging cost (AC)",
-    "chargingCostDcLabel": "Estimated charging cost (DC)",
-    "chargingCostDisclaimer": "Estimated, for a full charge from 0%. Prices vary by operator.",
+    "chargingCostAcLabel": "Cost at a public AC charger",
+    "chargingCostDcLabel": "Cost at a public DC charger",
+    "chargingCostDisclaimer": "Estimate for a full charge from 0% at public chargers, based on operator prices in EIPA as of December 2026. Prices vary by operator. Charging losses and per-minute fees not included. Home charging is usually cheaper.",
     "dataSourceLabel": "Data source: {source}",
     "originalSourceLink": "Original source",
     "lastImportedLabel": "Last imported: {date}",
@@ -171,7 +171,7 @@
     "metaDescription": "Check {vehicleName}: {highlights}. Full technical specs, battery and charging performance.",
     "metaDescriptionFallback": "Check the full technical specs for {vehicleName}: range, battery, AC/DC charging power and more.",
     "metaHighlightRange": "WLTP range {rangeKm} km",
-    "metaHighlightCost": "charging cost from {costFrom} zł"
+    "metaHighlightCost": "public AC charging from about {costFrom} zł"
   },
   "vehicleDetailError": {
     "title": "Vehicle details could not load",
