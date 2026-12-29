@@ -8,6 +8,7 @@ import type { LayerGroup, Map as LeafletMap } from "leaflet";
 import NearbyResults from "@/app/map/nearby-results";
 import { useNearbyStations } from "@/app/map/use-nearby-stations";
 import Button from "@/components/ui/Button";
+import { groupByPosition } from "@/features/charging/nearby-stations";
 import { escapeHtml } from "@/lib/utils/escape-html";
 import {
   OSM_TILE_LAYER_ATTRIBUTION,
@@ -37,9 +38,9 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
   const mapRef = useRef<LeafletMap | null>(null);
   const markerLayerRef = useRef<LayerGroup | null>(null);
   const leafletRef = useRef<typeof import("leaflet") | null>(null);
-  const nearbyLayerRef = useRef<LayerGroup | null>(null);
   const nearby = useNearbyStations(filters ?? {});
   const { origin, results } = nearby;
+  const locateButtonRef = useRef<HTMLDivElement | null>(null);
   const [mapSetupRevision, setMapSetupRevision] = useState(0);
 
   const featuredGroups = useMemo(() => groups.slice(0, 8), [groups]);
@@ -195,7 +196,6 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
       mapRef.current?.remove();
       mapRef.current = null;
       markerLayerRef.current = null;
-      nearbyLayerRef.current = null;
       leafletRef.current = null;
     };
   }, []);
@@ -271,7 +271,6 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
     }
 
     const layer = leaflet.layerGroup().addTo(map);
-    nearbyLayerRef.current = layer;
     markerLayer.remove();
 
     const position: [number, number] = [origin.latitude, origin.longitude];
@@ -280,20 +279,31 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
       .bindTooltip(t("nearby.yourPosition"))
       .addTo(layer);
 
-    for (const station of results) {
-      const navigationHref = buildNavigationHref(station.latitude, station.longitude);
+    const stationName = (name: string) =>
+      name === "Charging station" ? tCommon("chargingStationFallback") : name;
+
+    for (const group of groupByPosition(results)) {
+      const [first] = group;
+      const navigationHref = buildNavigationHref(first.latitude, first.longitude);
+      const items = group
+        .map(
+          (station) =>
+            `<h3>${escapeHtml(stationName(station.name))}</h3><a class="station-map-popup-link" href="${escapeHtml(buildStationDetailsHref(station.id))}">${escapeHtml(t("client.viewStationDetailsLink"))}</a>`,
+        )
+        .join("");
 
       leaflet
-        .marker([station.latitude, station.longitude], {
-          icon: buildStationMarkerIcon(leaflet),
-          title: station.name,
+        .marker([first.latitude, first.longitude], {
+          icon: buildStationMarkerIcon(leaflet, { count: group.length }),
+          title: group.map((station) => stationName(station.name)).join(", "),
         })
         .bindPopup(
-          `<article class="station-map-popup"><h3>${escapeHtml(station.name)}</h3><a class="station-map-popup-link" href="${escapeHtml(buildStationDetailsHref(station.id))}">${escapeHtml(t("client.viewStationDetailsLink"))}</a>${
+          `<article class="station-map-popup">${items}${
             navigationHref
               ? `<a class="station-map-popup-link" target="_blank" rel="noopener noreferrer" href="${escapeHtml(navigationHref)}">${escapeHtml(tCommon("navigateLabel"))}</a>`
               : ""
           }</article>`,
+          { maxHeight: 260 },
         )
         .addTo(layer);
     }
@@ -304,6 +314,8 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
     );
 
     return () => {
+      // On unmount the map is already destroyed by the setup cleanup.
+      if (mapRef.current !== map) return;
       layer.remove();
       markerLayer.addTo(map);
     };
@@ -311,6 +323,7 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
 
   const showAll = () => {
     nearby.reset();
+    locateButtonRef.current?.querySelector("button")?.focus();
     mapRef.current?.setView(DEFAULT_CENTER, DEFAULT_ZOOM);
   };
 
@@ -324,16 +337,16 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
           : nearby.phase === "ready" && results.length === 0
             ? t("nearby.noResults")
             : origin
-              ? [t("nearby.found", { count: results.length }), filters?.province ? t("nearby.provinceIgnored") : ""]
-                  .filter(Boolean)
-                  .join(" ")
+              ? t("nearby.found", { count: results.length })
               : "";
+
+  const provinceNote = nearby.phase === "ready" && filters?.province ? t("nearby.provinceIgnored") : "";
 
   return (
     <section className="grid gap-6 lg:grid-cols-[3fr_1fr]">
       {filters && (
-        <div className="flex flex-wrap items-center gap-3 lg:col-span-2">
-          <Button type="button" onClick={() => void nearby.locate()} disabled={nearby.phase === "locating"}>
+        <div ref={locateButtonRef} className="flex flex-wrap items-center gap-3 lg:col-span-2">
+          <Button type="button" onClick={() => void nearby.locate()}>
             <LocateFixed className="h-4 w-4" aria-hidden />
             {t("nearby.button")}
           </Button>
@@ -343,7 +356,7 @@ const StationMapClient = ({ groups, filters }: StationMapClientProps) => {
             </Button>
           )}
           <p role="status" className="muted text-sm">
-            {status}
+            {[status, provinceNote].filter(Boolean).join(" ")}
           </p>
         </div>
       )}

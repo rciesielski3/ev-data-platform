@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   findNearestStations,
-  isFarFromPoland,
+  groupByPosition,
+  packStations,
+  searchNearby,
   toNearbyStation,
+  unpackStations,
   type NearbyStation,
 } from "@/features/charging/nearby-stations";
 
@@ -53,10 +56,41 @@ describe("findNearestStations", () => {
   });
 });
 
-describe("isFarFromPoland", () => {
-  it("flags a nearest station more than 100 km away", () => {
-    expect(isFarFromPoland(100)).toBe(false);
-    expect(isFarFromPoland(101)).toBe(true);
+describe("searchNearby", () => {
+  it("still lists distant matches when the filters, not the position, make them distant", () => {
+    const stations = [station("slow", 52.23, [["Type 2", 22]]), station("fast", 54.0, [["CCS2", 150]])];
+
+    const { results, isFar } = searchNearby(stations, origin, { minPowerKw: 100 });
+
+    expect(isFar).toBe(false);
+    expect(results.map((item) => item.id)).toEqual(["fast"]);
+  });
+
+  it("returns no list when even the closest station of any kind is over 100 km away", () => {
+    const { results, isFar } = searchNearby([station("a", 52.23)], { latitude: 48.85, longitude: 2.35 }, {});
+
+    expect(isFar).toBe(true);
+    expect(results).toEqual([]);
+  });
+});
+
+describe("groupByPosition", () => {
+  it("puts stations sharing coordinates under one marker, keeping the order", () => {
+    const [a, b, c] = findNearestStations(
+      [station("a", 52.23), station("b", 52.23), station("c", 52.3)],
+      origin,
+      {},
+    );
+
+    expect(groupByPosition([a, b, c]).map((group) => group.map((item) => item.id))).toEqual([["a", "b"], ["c"]]);
+  });
+});
+
+describe("packStations", () => {
+  it("survives a round trip", () => {
+    const stations = [station("a", 52.23, [["CCS2", 50], ["Type 2", null]])];
+
+    expect(unpackStations(packStations(stations))).toEqual(stations);
   });
 });
 
@@ -80,6 +114,12 @@ describe("toNearbyStation", () => {
       operator: "City Energy",
       connectors: [["CCS2", 50]],
     });
+  });
+
+  it("drops repeated identical connectors to keep the index small", () => {
+    const connector = { connectorType: "CCS2", powerKw: 50 };
+
+    expect(toNearbyStation({ ...source, connectors: [connector, connector] }).connectors).toEqual([["CCS2", 50]]);
   });
 
   it("uses the shared fallback label when there is no name or code", () => {

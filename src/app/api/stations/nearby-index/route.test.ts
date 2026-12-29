@@ -73,6 +73,14 @@ describe("GET /api/stations/nearby-index", () => {
     expect((await response.json()).stations).toHaveLength(1);
   });
 
+  it("serves the snapshot instead of an empty database result", async () => {
+    mocks.findMany.mockResolvedValueOnce([]);
+
+    const response = await GET();
+
+    expect((await response.json()).stations).toHaveLength(1);
+  });
+
   it("does not hide other database errors", async () => {
     mocks.findMany.mockRejectedValueOnce(new Error("bug"));
 

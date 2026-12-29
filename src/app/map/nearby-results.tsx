@@ -13,6 +13,9 @@ const NearbyResults = ({ results }: { results: NearbyResult[] }) => {
   const t = useTranslations("map");
   const tCommon = useTranslations("common");
 
+  const stationName = (name: string) =>
+    name === "Charging station" ? tCommon("chargingStationFallback") : name;
+
   return (
     <ol className="space-y-3">
       {results.map((station) => (
@@ -23,7 +26,7 @@ const NearbyResults = ({ results }: { results: NearbyResult[] }) => {
             </p>
             <h3 className="mt-1 text-lg font-semibold text-slate-950">
               <Link href={buildStationDetailsHref(station.id)} className="hover:underline">
-                {station.name === "Charging station" ? tCommon("chargingStationFallback") : station.name}
+                {stationName(station.name)}
               </Link>
             </h3>
             <p className="muted mt-1 text-sm">
@@ -38,6 +41,7 @@ const NearbyResults = ({ results }: { results: NearbyResult[] }) => {
                 latitude={station.latitude}
                 longitude={station.longitude}
                 label={tCommon("navigateLabel")}
+                stationName={stationName(station.name)}
               />
             </div>
           </Card>

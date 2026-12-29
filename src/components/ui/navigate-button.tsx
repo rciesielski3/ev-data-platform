@@ -7,9 +7,10 @@ type NavigateButtonProps = {
   latitude: number;
   longitude: number;
   label: string;
+  stationName?: string;
 };
 
-const NavigateButton = ({ latitude, longitude, label }: NavigateButtonProps) => {
+const NavigateButton = ({ latitude, longitude, label, stationName }: NavigateButtonProps) => {
   const href = buildNavigationHref(latitude, longitude);
 
   return href ? (
@@ -19,6 +20,7 @@ const NavigateButton = ({ latitude, longitude, label }: NavigateButtonProps) => 
       target="_blank"
       rel="noopener noreferrer"
       title="Google Maps"
+      aria-label={stationName ? `${label}: ${stationName}` : undefined}
       size="sm"
       className="gap-1.5"
     >

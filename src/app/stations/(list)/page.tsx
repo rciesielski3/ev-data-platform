@@ -485,6 +485,7 @@ const StationsPage = async ({
                             latitude={station.latitude}
                             longitude={station.longitude}
                             label={tCommon("navigateLabel")}
+                            stationName={station.name ?? station.externalCode ?? tCommon("chargingStationFallback")}
                           />
                           {mapHref && (
                             <Button

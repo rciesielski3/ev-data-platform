@@ -3,8 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 
 import {
-  findNearestStations,
-  isFarFromPoland,
+  searchNearby,
   type Coordinates,
   type NearbyFilters,
   type NearbyStation,
@@ -28,50 +27,62 @@ const getPosition = () =>
 export const useNearbyStations = ({ connector, minPowerKw }: NearbyFilters) => {
   const [state, setState] = useState<NearbyState>({ phase: "idle" });
   const stationsRef = useRef<NearbyStation[] | null>(null);
+  // The permission prompt has no timeout, so the button stays usable and only the latest attempt counts.
+  const attemptRef = useRef(0);
 
   const locate = async () => {
+    const attempt = ++attemptRef.current;
+    const update = (next: NearbyState) => {
+      if (attempt === attemptRef.current) setState(next);
+    };
+
     if (!("geolocation" in navigator)) {
-      setState({ phase: "error", error: "unsupported" });
+      update({ phase: "error", error: "unsupported" });
       return;
     }
 
-    setState({ phase: "locating" });
+    update({ phase: "locating" });
 
     let position: GeolocationPosition;
     try {
       position = await getPosition();
     } catch (error) {
       const code = (error as GeolocationPositionError).code;
-      setState({ phase: "error", error: GEOLOCATION_ERRORS[code] ?? "unavailable" });
+      update({ phase: "error", error: GEOLOCATION_ERRORS[code] ?? "unavailable" });
       return;
     }
 
     try {
       if (!stationsRef.current) {
-        const response = await fetch("/api/stations/nearby-index");
+        const response = await fetch("/api/stations/nearby-index", { signal: AbortSignal.timeout(20_000) });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         stationsRef.current = ((await response.json()) as { stations: NearbyStation[] }).stations;
       }
     } catch (error) {
       console.error("map: failed to load nearby stations", error);
-      setState({ phase: "error", error: "fetch" });
+      update({ phase: "error", error: "fetch" });
       return;
     }
 
     const { latitude, longitude } = position.coords;
-    setState({ phase: "ready", origin: { latitude, longitude }, stations: stationsRef.current });
+    update({ phase: "ready", origin: { latitude, longitude }, stations: stationsRef.current });
   };
 
   const found = useMemo(
     () =>
       state.phase === "ready"
-        ? findNearestStations(state.stations, state.origin, { connector, minPowerKw })
+        ? searchNearby(state.stations, state.origin, { connector, minPowerKw })
         : null,
     [state, connector, minPowerKw],
   );
 
-  const isFar = Boolean(found?.[0] && isFarFromPoland(found[0].distanceKm));
-  const results = useMemo(() => (found && !isFar ? found : []), [found, isFar]);
+  const isFar = found?.isFar ?? false;
+  const results = useMemo(() => found?.results ?? [], [found]);
+
+  const reset = () => {
+    attemptRef.current += 1;
+    setState({ phase: "idle" });
+  };
 
   return {
     phase: state.phase,
@@ -80,6 +91,6 @@ export const useNearbyStations = ({ connector, minPowerKw }: NearbyFilters) => {
     results,
     isFar,
     locate,
-    reset: () => setState({ phase: "idle" }),
+    reset,
   };
 };

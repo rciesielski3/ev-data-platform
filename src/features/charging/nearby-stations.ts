@@ -47,8 +47,30 @@ export const toNearbyStation = (station: {
   latitude: station.latitude,
   longitude: station.longitude,
   operator: formatStationOperatorLabel(station.operator),
-  connectors: station.connectors.map(({ connectorType, powerKw }) => [connectorType, powerKw]),
+  connectors: [
+    ...new Map(
+      station.connectors.map(({ connectorType, powerKw }): NearbyStation["connectors"][number] => [connectorType, powerKw])
+        .map((connector) => [connector.join("|"), connector]),
+    ).values(),
+  ],
 });
+
+// Cached without property names: unstable_cache silently skips entries over 2 MB.
+export const packStations = (stations: readonly NearbyStation[]) =>
+  stations.map(
+    ({ id, name, latitude, longitude, operator, connectors }) =>
+      [id, name, latitude, longitude, operator, connectors] as const,
+  );
+
+export const unpackStations = (packed: ReturnType<typeof packStations>): NearbyStation[] =>
+  packed.map(([id, name, latitude, longitude, operator, connectors]) => ({
+    id,
+    name,
+    latitude,
+    longitude,
+    operator,
+    connectors,
+  }));
 
 const matchesFilters = (station: NearbyStation, { connector, minPowerKw }: NearbyFilters) => {
   if (!connector && !minPowerKw) return true;
@@ -79,4 +101,24 @@ export const findNearestStations = (
       ),
     }));
 
-export const isFarFromPoland = (nearestKm: number) => nearestKm > FAR_FROM_POLAND_KM;
+export const searchNearby = (
+  stations: readonly NearbyStation[],
+  origin: Coordinates,
+  filters: NearbyFilters,
+) => {
+  const [closest] = findNearestStations(stations, origin, {}, 1);
+  const isFar = Boolean(closest && closest.distanceKm > FAR_FROM_POLAND_KM);
+
+  return { isFar, results: isFar ? [] : findNearestStations(stations, origin, filters) };
+};
+
+export const groupByPosition = (results: readonly NearbyResult[]): NearbyResult[][] => {
+  const groups = new Map<string, NearbyResult[]>();
+
+  for (const result of results) {
+    const key = `${result.latitude},${result.longitude}`;
+    groups.set(key, [...(groups.get(key) ?? []), result]);
+  }
+
+  return [...groups.values()];
+};
