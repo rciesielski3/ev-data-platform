@@ -54,3 +54,7 @@ oauth_evsource.json
 .env.local
 .env.*.local
 .worktrees
+
+# local-only notes
+runbooks/
+CLAUDE.local.md
