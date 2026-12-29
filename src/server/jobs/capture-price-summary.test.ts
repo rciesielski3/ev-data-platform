@@ -130,6 +130,7 @@ describe("capturePriceSummary", () => {
       select: { id: true },
     });
     expect(args.create.summary).toEqual(args.update.summary);
+    expect(args.create.summary).toHaveProperty("last90Days.overall.points");
     expect(args.create.summary).toMatchObject({
       overall: { points: 12000, median: 2.4 },
     });

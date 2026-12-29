@@ -136,10 +136,16 @@ export const capturePriceSummary = async (now: Date = new Date()) => {
     return { date, status: "skipped" as const, reason, counts };
   }
 
+  // Stored history cannot be recomputed, so the recent-prices variant is kept too.
+  const stored = {
+    ...summary,
+    last90Days: buildPriceSummary({ ...data, now, maxAgeDays: 90 }),
+  };
+
   await prisma.dailyPriceSummary.upsert({
     where: { date: day },
-    update: { summary, capturedAt: now },
-    create: { date: day, summary, capturedAt: now },
+    update: { summary: stored, capturedAt: now },
+    create: { date: day, summary: stored, capturedAt: now },
     select: { id: true },
   });
 
