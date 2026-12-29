@@ -351,7 +351,7 @@ export default async function VehiclesPage({
                     <dd className="mt-0.5 font-medium text-forest">
                       {chargingCost
                         ? t("chargingCostFromLabel", {
-                            price: chargingCost.dcCostRangePln![0],
+                            price: chargingCost.acCostRangePln![0],
                           })
                         : tCommon("notAvailable")}
                     </dd>

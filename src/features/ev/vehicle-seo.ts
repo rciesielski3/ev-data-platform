@@ -21,10 +21,10 @@ export const buildVehicleSeoHighlights = ({
     highlights.push({ kind: "range", rangeKm: rangeWltpKm });
   }
 
-  if (chargingCost?.dcCostRangePln) {
+  if (chargingCost?.acCostRangePln) {
     highlights.push({
       kind: "cost",
-      costFromPln: chargingCost.dcCostRangePln[0],
+      costFromPln: chargingCost.acCostRangePln[0],
     });
   }
 
