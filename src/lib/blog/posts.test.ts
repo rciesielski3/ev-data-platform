@@ -188,8 +188,8 @@ describe("other guides unsourced figures", () => {
       ts: ["20-40%"],
     },
     "ev-charging-speed": {
-      en: ["4-6 hours", "6-8 hours", "7-9 hours", "1-3 hours", "20-45 minutes"],
-      pl: ["4-6 h", "6-8 h", "7-9 h", "1-3 godzin", "20-45 minut"],
+      en: ["4-6 hours", "6-8 hours", "7-9 hours", "1-3 hours", "20-45 minutes", "6.5-13 hours", "1-1.25 hours", "25-40 minutes", "about 10 kW"],
+      pl: ["4-6 h", "6-8 h", "7-9 h", "1-3 godzin", "20-45 minut", "6,5-13 godzin", "1-1,25 godziny", "25-40 minut", "około 10 kW"],
       ts: ["4-6h", "6-8h", "7-9h"],
     },
     "orlen-vs-energa": {
