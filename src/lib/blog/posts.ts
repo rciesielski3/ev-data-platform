@@ -582,7 +582,7 @@ For detailed information about charging infrastructure, regional coverage, and o
   {
     slug: "ev-charging-speed",
     title: "How Long Does It Take to Charge an Electric Car? AC and DC Times",
-    excerpt: "Theoretical minimum from 10 to 80%: 3-5 hours on 11 kW AC, 16-24 minutes on 150 kW DC. Times for 5 cars and the formula for yours.",
+    excerpt: "From 10 to 80% on 11 kW AC takes at least 3-5 hours. Times for 5 cars on a socket, wallbox, AC and DC, plus the formula for yours.",
     keywords: ["how long does it take to charge an electric car","EV charging time","how long does EV charging take","how much does an EV charge","charging speed"],
     date: "2026-10-18",
     author: "EVSource Team",

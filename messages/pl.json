@@ -1190,7 +1190,7 @@
       },
       "ev-charging-speed": {
         "title": "Jak długo trwa ładowanie samochodu elektrycznego? Czasy AC i DC",
-        "excerpt": "Teoretyczne minimum od 10 do 80%: 3-5 godzin na AC 11 kW i 16-24 minuty na DC 150 kW. Czasy dla 5 aut i wzór dla Twojego.",
+        "excerpt": "Od 10 do 80% na AC 11 kW to co najmniej 3-5 godzin. Czasy dla 5 aut: gniazdko, wallbox, AC i DC, oraz wzór dla Twojego auta.",
         "keywords": [
           "jak długo trwa ładowanie samochodu elektrycznego",
           "czas ładowania samochodu elektrycznego",
