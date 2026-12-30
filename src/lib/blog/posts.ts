@@ -581,12 +581,12 @@ For detailed information about charging infrastructure, regional coverage, and o
   },
   {
     slug: "ev-charging-speed",
-    title: "How Long Does It Take to Charge an Electric Car?",
-    excerpt: "How long does EV charging take? Estimated times for home, AC and DC chargers on a 60 kWh battery, plus a simple formula to work out your own time.",
+    title: "How Long Does It Take to Charge an Electric Car? AC and DC Times",
+    excerpt: "Theoretical minimum from 10 to 80%: 3-5 hours on 11 kW AC, 16-24 minutes on 150 kW DC. Times for 5 cars and the formula for yours.",
     keywords: ["how long does it take to charge an electric car","EV charging time","how long does EV charging take","how much does an EV charge","charging speed"],
     date: "2026-10-18",
     author: "EVSource Team",
-    content: `# How Long Does Charging Take?\n\n## Times for Popular Models\n\n### Home charging (3.7 kW)\nDepends on battery size; the car is full by morning\n\n### Public AC (11-22 kW)\nA few hours depending on pow...`, // See messages/en.json for full content
+    content: `## How these times are calculated\n\nUsable battery capacity x charge range / the lower of charger and car power. Theoretical lower bound...`, // See messages/en.json for full content
   },
   {
     slug: "ev-home-vs-public",
