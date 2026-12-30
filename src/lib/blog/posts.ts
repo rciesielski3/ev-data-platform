@@ -662,8 +662,8 @@ For detailed information about charging infrastructure, regional coverage, and o
   },
   {
     slug: "hpc-charging-growth-poland",
-    title: "Fast charging in Poland: HPC stations up about 40% in six months",
-    excerpt: "The number of high-power charging stations (150 kW and more) in the official Polish register grew much faster than the number of stations overall. What the data shows, and what it does not.",
+    title: "HPC charging in Poland: about 40% up in six months",
+    excerpt: "High-power stations (150 kW+) in Poland's official register grew far faster than all stations. What the data shows and what it does not.",
     keywords: ["HPC chargers Poland", "fast charging Poland", "EV charging statistics Poland", "150 kW charging stations"],
     date: "2027-01-02",
     author: "EVSource Team",
