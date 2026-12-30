@@ -660,6 +660,15 @@ For detailed information about charging infrastructure, regional coverage, and o
     author: "EVSource Team",
     content: `# EV Charging Connectors\n\n## AC or DC\n\nAC is everyday charging; DC is fast charging.\n\n## Connectors\n\nCCS2, Type 2, CHAdeMO and Schuko explained. See messages/en.json for full content.`,
   },
+  {
+    slug: "hpc-charging-growth-poland",
+    title: "HPC charging in Poland: about 40% up in six months",
+    excerpt: "High-power stations (150 kW+) in Poland's official register grew far faster than all stations. What the data shows and what it does not.",
+    keywords: ["HPC chargers Poland", "fast charging Poland", "EV charging statistics Poland", "150 kW charging stations"],
+    date: "2027-01-02",
+    author: "EVSource Team",
+    content: `# Fast charging in Poland\n\n## The numbers\n\nHPC stations in the EIPA register, June to December 2026. See messages/en.json for full content.`,
+  },
 ];
 
 export const getBlogPostBySlug = (slug: string): BlogPost | undefined => {
