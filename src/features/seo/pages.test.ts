@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { findCompetingPages, summarizePages } from './pages';
+import {
+  findCompetingPages,
+  findLowCtrPages,
+  findNearPageOne,
+  summarizePages,
+  summarizePageTypes,
+} from './pages';
 
 const row = (page: string, query: string, impressions: number, position = 1, clicks = 0) => ({
   page,
@@ -99,5 +105,63 @@ describe('URL fragments', () => {
     expect(
       findCompetingPages([row('/stations', 'x', 50), row('/stations#faq', 'x', 50)])
     ).toEqual([]);
+  });
+});
+
+describe('findNearPageOne', () => {
+  it('keeps page and query pairs at position 8 to 20 with enough impressions', () => {
+    const found = findNearPageOne([
+      row('/a', 'near', 50, 12),
+      row('/a', 'edge-low', 10, 8),
+      row('/a', 'edge-high', 30, 20),
+      row('/a', 'page-one', 90, 7.9),
+      row('/a', 'far', 90, 20.1),
+      row('/a', 'rare', 9, 12),
+    ]);
+
+    expect(found.map(({ query }) => query)).toEqual(['near', 'edge-high', 'edge-low']);
+  });
+});
+
+describe('findLowCtrPages', () => {
+  it('lists well ranked pages with many impressions and a CTR under 1%', () => {
+    const found = findLowCtrPages([
+      row('/ignored', 'x', 200, 3, 0),
+      row('/ignored', 'y', 100, 3, 1),
+      row('/clicked', 'x', 100, 3, 5),
+      row('/low', 'x', 500, 15, 0),
+      row('/rare', 'x', 49, 2, 0),
+    ]);
+
+    expect(found.map(({ page }) => page)).toEqual(['/ignored']);
+  });
+});
+
+describe('summarizePageTypes', () => {
+  it('totals clicks, impressions and position by kind of page', () => {
+    const types = summarizePageTypes([
+      row('https://evsource.pl/', 'a', 1),
+      row('https://evsource.pl/map?province=a', 'a', 2),
+      row('https://evsource.pl/stations/cm123', 'a', 30, 10, 1),
+      row('https://evsource.pl/stations/cm456#top', 'a', 10, 30),
+      row('https://evsource.pl/stations/warszawa', 'a', 3),
+      row('https://evsource.pl/stations', 'a', 4),
+      row('https://evsource.pl/operators/greenway', 'a', 5),
+      row('https://evsource.pl/vehicles/abc', 'a', 6),
+      row('https://evsource.pl/blog/post', 'a', 7),
+      row('https://evsource.pl/privacy', 'a', 8),
+    ]);
+
+    expect(types[0]).toEqual({ type: 'station', pages: 2, clicks: 1, impressions: 40, position: 15 });
+    expect(Object.fromEntries(types.map(({ type, impressions }) => [type, impressions]))).toEqual({
+      home: 1,
+      map: 2,
+      station: 40,
+      regional: 3,
+      hubs: 9,
+      vehicles: 6,
+      blog: 7,
+      other: 8,
+    });
   });
 });

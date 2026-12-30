@@ -1279,42 +1279,100 @@
   },
   "seo": {
     "dashboard": {
-      "title": "SEO Performance Dashboard",
-      "description": "Weekly tracking of keyword rankings and organic traffic metrics"
+      "title": "SEO dashboard",
+      "description": "Google Search traffic from Search Console, synced once a day.",
+      "dataThrough": "Latest day in the daily data: {date}. Search Console usually lags about 2 days.",
+      "sampling": "Search Console hides rare queries, so sums in the query and page tables do not add up to the daily totals. One search that shows several of our pages also counts once for each page."
     },
-    "summary": {
-      "keywords": "Total Keywords",
-      "impressions": "Avg Impressions (7d)",
-      "clicks": "Avg Clicks (7d)",
-      "ctr": "Avg CTR"
+    "range": {
+      "label": "Time range",
+      "days": "{days} days",
+      "all": "All",
+      "period": "{start} - {end} (days with data: {withData} of {days})",
+      "allNote": "At most the last 480 days."
     },
-    "dailyTotals": {
-      "title": "Daily clicks and impressions",
+    "cards": {
+      "impressions": "Impressions",
+      "clicks": "Clicks",
+      "ctr": "CTR",
+      "position": "Average position (lower is better)",
+      "points": "{value} pp",
+      "previous": "Previous {days} days: {value}",
+      "noComparison": "No comparison: not enough data",
+      "wholeHistory": "Whole history, no comparison"
+    },
+    "chart": {
+      "title": "Day by day",
+      "impressions": "Impressions per day",
+      "clicks": "Clicks per day"
+    },
+    "status": {
+      "empty": "No data yet.",
+      "error": "Could not load this data. This does not mean there was no traffic.",
+      "paused": "Reading is paused to protect the database budget.",
+      "notConfigured": "Search Console is not configured in this environment."
+    },
+    "columns": {
+      "query": "Query",
+      "page": "Page",
+      "pages": "Pages",
+      "topQuery": "Top query",
+      "pageType": "Page type",
+      "pageCount": "Page count",
+      "position": "Position",
+      "previousPosition": "Previous position",
+      "drop": "Drop",
       "clicks": "Clicks",
       "impressions": "Impressions",
-      "empty": "No daily data available yet."
+      "ctr": "CTR"
+    },
+    "pageData": {
+      "window": "Window: 28 days up to the last successful page sync (its date is not stored). Visible queries only, so real clicks can be higher.",
+      "truncated": "The sync stores at most {limit} rows and the limit was reached, so some data is missing."
+    },
+    "nearPageOne": {
+      "title": "Close to page one",
+      "hint": "Query and page pairs at position {minPosition}-{maxPosition} with at least {minImpressions} impressions. Better content and internal links can move them up.",
+      "none": "Nothing meets these thresholds."
+    },
+    "lowCtr": {
+      "title": "Seen often, rarely clicked",
+      "hint": "Pages with average position better than {maxPosition}, at least {minImpressions} impressions and CTR under {maxCtr}. Check their title and description.",
+      "none": "Nothing meets these thresholds."
+    },
+    "pageTypes": {
+      "title": "Traffic by page type",
+      "hint": "Which parts of the site show up in search. Position is weighted by impressions.",
+      "types": {
+        "home": "Home page",
+        "map": "Map",
+        "station": "Station pages",
+        "regional": "City and region pages",
+        "hubs": "Lists and analyses",
+        "vehicles": "Vehicles",
+        "blog": "Guides",
+        "other": "Other"
+      }
+    },
+    "keywords": {
+      "title": "Queries from the latest sync",
+      "window": "Sync of {date}: it asks for the 7 days before that day plus the day itself. Because of the lag, fewer days hold data. Sorted by clicks, then impressions.",
+      "count": "Showing {shown} of {total} queries.",
+      "incomplete": "Warning: this sync did not finish, so the list may be partial."
+    },
+    "losing": {
+      "title": "Queries losing position",
+      "hint": "Sync of {date} compared with {previous}: position worse by more than {drop}, at least {minImpressions} impressions in both.",
+      "none": "No query meets this threshold.",
+      "noBaseline": "No sync from {previous} to compare with."
     },
     "pages": {
-      "title": "Pages (last 28 days)",
-      "page": "Page",
-      "topQuery": "Top query",
-      "clicks": "Clicks",
-      "impressions": "Impressions",
-      "position": "Position",
-      "empty": "No page data available yet."
+      "title": "Pages with most impressions"
     },
-    "competingPages": {
+    "competing": {
       "title": "Competing pages",
-      "query": "Query",
-      "pages": "Pages",
-      "empty": "No competing pages found."
-    },
-    "topKeywords": {
-      "title": "Top 10 Keywords by Clicks"
-    },
-    "underperformers": {
-      "title": "Keywords Losing Rank (Position Drop >5)",
-      "recommendation": "Recommend: optimize content"
+      "hint": "Queries for which two or more of our pages have at least 10 impressions each.",
+      "none": "No competing pages found."
     }
   },
   "consent": {
