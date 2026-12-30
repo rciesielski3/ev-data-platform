@@ -1280,41 +1280,99 @@
   "seo": {
     "dashboard": {
       "title": "Pulpit SEO",
-      "description": "Cotygodniowe śledzenie rankingów słów kluczowych i metryk ruchu organicznego"
+      "description": "Ruch z wyszukiwarki Google według Search Console, synchronizowany raz dziennie.",
+      "dataThrough": "Ostatni dzień w danych dziennych: {date}. Search Console ma zwykle około 2 dni opóźnienia.",
+      "sampling": "Search Console ukrywa rzadkie zapytania, więc sumy z tabel zapytań i stron nie zgadzają się z sumami dziennymi. Jedno wyszukiwanie, w którym widać kilka naszych stron, liczy się też osobno dla każdej z nich."
     },
-    "summary": {
-      "keywords": "Razem słów kluczowych",
-      "impressions": "Średnie wyświetlenia (7d)",
-      "clicks": "Średnie kliknięcia (7d)",
-      "ctr": "Średni CTR"
+    "range": {
+      "label": "Zakres czasu",
+      "days": "{days} dni",
+      "all": "Całość",
+      "period": "{start} - {end} (dni z danymi: {withData} z {days})",
+      "allNote": "Maksymalnie ostatnie 480 dni."
     },
-    "dailyTotals": {
-      "title": "Dzienne kliknięcia i wyświetlenia",
+    "cards": {
+      "impressions": "Wyświetlenia",
+      "clicks": "Kliknięcia",
+      "ctr": "CTR",
+      "position": "Średnia pozycja (im niżej, tym lepiej)",
+      "points": "{value} pkt proc.",
+      "previous": "Poprzednie {days} dni: {value}",
+      "noComparison": "Brak porównania: za mało danych",
+      "wholeHistory": "Cała historia, bez porównania"
+    },
+    "chart": {
+      "title": "Dzień po dniu",
+      "impressions": "Wyświetlenia dziennie",
+      "clicks": "Kliknięcia dziennie"
+    },
+    "status": {
+      "empty": "Brak danych.",
+      "error": "Nie udało się wczytać tych danych. To nie oznacza braku ruchu.",
+      "paused": "Odczyt wstrzymany, aby nie przekroczyć budżetu bazy danych.",
+      "notConfigured": "Search Console nie jest skonfigurowane w tym środowisku."
+    },
+    "columns": {
+      "query": "Zapytanie",
+      "page": "Strona",
+      "pages": "Strony",
+      "topQuery": "Główne zapytanie",
+      "pageType": "Typ strony",
+      "pageCount": "Liczba stron",
+      "position": "Pozycja",
+      "previousPosition": "Poprzednia pozycja",
+      "drop": "Spadek",
       "clicks": "Kliknięcia",
       "impressions": "Wyświetlenia",
-      "empty": "Brak danych dziennych."
+      "ctr": "CTR"
+    },
+    "pageData": {
+      "window": "Okno: 28 dni do ostatniej udanej synchronizacji stron (jej data nie jest zapisywana). Tylko widoczne zapytania, więc faktycznych kliknięć może być więcej.",
+      "truncated": "Synchronizacja zapisuje najwyżej {limit} wierszy i limit został osiągnięty, więc części danych brakuje."
+    },
+    "nearPageOne": {
+      "title": "Blisko pierwszej strony",
+      "hint": "Pary zapytanie i strona na pozycji {minPosition}-{maxPosition} z co najmniej {minImpressions} wyświetleniami. Lepsza treść i linkowanie wewnętrzne mogą je podnieść.",
+      "none": "Nic nie spełnia tych progów."
+    },
+    "lowCtr": {
+      "title": "Często widoczne, rzadko klikane",
+      "hint": "Strony ze średnią pozycją lepszą niż {maxPosition}, co najmniej {minImpressions} wyświetleniami i CTR poniżej {maxCtr}. Sprawdź ich tytuł i opis.",
+      "none": "Nic nie spełnia tych progów."
+    },
+    "pageTypes": {
+      "title": "Ruch według typu strony",
+      "hint": "Które części serwisu pojawiają się w wynikach. Pozycja ważona wyświetleniami.",
+      "types": {
+        "home": "Strona główna",
+        "map": "Mapa",
+        "station": "Strony stacji",
+        "regional": "Strony miast i regionów",
+        "hubs": "Zestawienia i analizy",
+        "vehicles": "Pojazdy",
+        "blog": "Poradniki",
+        "other": "Inne"
+      }
+    },
+    "keywords": {
+      "title": "Zapytania z ostatniej synchronizacji",
+      "window": "Synchronizacja z {date}: pobiera 7 dni przed tym dniem oraz ten dzień. Przez opóźnienie dane obejmują mniej dni. Sortowanie: kliknięcia, potem wyświetlenia.",
+      "count": "Pokazane zapytania: {shown} z {total}.",
+      "incomplete": "Uwaga: ta synchronizacja nie dobiegła końca, więc lista może być niepełna."
+    },
+    "losing": {
+      "title": "Zapytania tracące pozycję",
+      "hint": "Synchronizacja z {date} w porównaniu z {previous}: pozycja gorsza o ponad {drop}, co najmniej {minImpressions} wyświetleń w obu.",
+      "none": "Żadne zapytanie nie spełnia tego progu.",
+      "noBaseline": "Brak synchronizacji z {previous} do porównania."
     },
     "pages": {
-      "title": "Strony (ostatnie 28 dni)",
-      "page": "Strona",
-      "topQuery": "Główne zapytanie",
-      "clicks": "Kliknięcia",
-      "impressions": "Wyświetlenia",
-      "position": "Pozycja",
-      "empty": "Brak danych o stronach."
+      "title": "Strony z największą liczbą wyświetleń"
     },
-    "competingPages": {
+    "competing": {
       "title": "Konkurujące strony",
-      "query": "Zapytanie",
-      "pages": "Strony",
-      "empty": "Nie znaleziono konkurujących stron."
-    },
-    "topKeywords": {
-      "title": "Top 10 słów kluczowych po kliknięciach"
-    },
-    "underperformers": {
-      "title": "Słowa kluczowe tracące ranking (zmiana pozycji >5)",
-      "recommendation": "Rekomendacja: zoptymalizuj zawartość"
+      "hint": "Zapytania, dla których co najmniej dwie nasze strony mają po minimum 10 wyświetleń.",
+      "none": "Nie znaleziono konkurujących stron."
     }
   },
   "consent": {

@@ -1,101 +1,61 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import React from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// Mock the dependencies
+(globalThis as { React?: typeof React }).React = React;
+
+const mocks = vi.hoisted(() => ({
+  globalGet: vi.fn(),
+  daily: vi.fn(),
+  snapshot: vi.fn(),
+  pageQueries: vi.fn(),
+}));
+
+vi.mock("@vercel/global-config", () => ({ get: mocks.globalGet }));
 vi.mock("@/lib/db/prisma", () => ({
   prisma: {
-    gscKeyword: {
-      findMany: vi.fn(),
-    },
+    gscDailyTotal: { findMany: mocks.daily },
+    gscSnapshot: { findFirst: mocks.snapshot },
+    gscPageQuery: { findMany: mocks.pageQueries },
   },
 }));
-
 vi.mock("next-intl/server", () => ({
-  getTranslations: vi.fn(() => (key: string) => {
-    const translations: { [key: string]: string } = {
-      "seo.dashboard.title": "SEO Performance Dashboard",
-      "seo.dashboard.description":
-        "Weekly tracking of keyword rankings and organic traffic metrics",
-      "seo.summary.keywords": "Total Keywords",
-      "seo.summary.impressions": "Avg Impressions (7d)",
-      "seo.summary.clicks": "Avg Clicks (7d)",
-      "seo.summary.ctr": "Avg CTR",
-      "seo.topKeywords.title": "Top 10 Keywords by Clicks",
-      "seo.underperformers.title":
-        "Keywords Losing Rank (Position Drop >5)",
-      "seo.underperformers.recommendation": "Recommend: optimize content",
-    };
-    return translations[key] || key;
-  }),
+  getLocale: async () => "en",
+  getTranslations: async () => (key: string) => key,
 }));
 
-describe("SEO Dashboard Page", () => {
+import { resetBudgetLevelCache } from "@/lib/budget/budget-level";
+
+import SEODashboardPage from "./page";
+
+const render = async (level: string) => {
+  resetBudgetLevelCache();
+  mocks.globalGet.mockResolvedValue({ level });
+  await SEODashboardPage();
+};
+
+describe("SEO dashboard under the budget guard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("GLOBAL_CONFIG", "https://example.test/x?token=t");
+    vi.stubEnv("GOOGLE_GSC_SITE_URL", "sc-domain:example.test");
+    mocks.daily.mockResolvedValue([]);
+    mocks.snapshot.mockResolvedValue(null);
+    mocks.pageQueries.mockResolvedValue([]);
   });
 
-  describe("calculateSummaryMetrics", () => {
-    it("should calculate average metrics correctly", () => {
-      const keywords = [
-        {
-          id: "1",
-          query: "test",
-          currentPosition: 5,
-          currentClicks: 10,
-          currentImpressions: 100,
-          currentCtr: 0.1,
-          siteUrl: "example.com",
-          lastUpdated: new Date(),
-          createdAt: new Date(),
-          snapshots: [],
-        },
-        {
-          id: "2",
-          query: "test2",
-          currentPosition: 3,
-          currentClicks: 20,
-          currentImpressions: 200,
-          currentCtr: 0.1,
-          siteUrl: "example.com",
-          lastUpdated: new Date(),
-          createdAt: new Date(),
-          snapshots: [],
-        },
-      ];
+  it("reads only the daily totals when saving", async () => {
+    await render("saving");
 
-      const avgImpressions = keywords.reduce(
-        (sum, k) => sum + k.currentImpressions,
-        0
-      );
-      const avgClicks = keywords.reduce((sum, k) => sum + k.currentClicks, 0);
-
-      expect(avgImpressions).toBe(300);
-      expect(avgClicks).toBe(30);
-    });
-
-    it("should handle empty keyword list", () => {
-      const keywords: never[] = [];
-      const totalKeywords = keywords.length;
-      expect(totalKeywords).toBe(0);
-    });
+    expect(mocks.daily).toHaveBeenCalled();
+    expect(mocks.snapshot).not.toHaveBeenCalled();
+    expect(mocks.pageQueries).not.toHaveBeenCalled();
   });
 
-  describe("enrichKeywordsWithTrends", () => {
-    it("should add previousPosition to keywords", () => {
-      const keyword = {
-        id: "1",
-        query: "test",
-        currentPosition: 5,
-        currentClicks: 10,
-        currentImpressions: 100,
-        currentCtr: 0.1,
-        siteUrl: "example.com",
-        lastUpdated: new Date(),
-        createdAt: new Date(),
-        snapshots: [],
-        previousPosition: undefined,
-      };
+  it("reads nothing when frozen", async () => {
+    await render("frozen");
 
-      expect("previousPosition" in keyword).toBe(true);
-    });
+    expect(mocks.daily).not.toHaveBeenCalled();
+    expect(mocks.snapshot).not.toHaveBeenCalled();
+    expect(mocks.pageQueries).not.toHaveBeenCalled();
   });
 });
